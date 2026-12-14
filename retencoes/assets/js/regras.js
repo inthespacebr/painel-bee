@@ -57,6 +57,7 @@ export function podeMover(perfil, de, para) {
 export const pode = {
   criar: p => ['admin', 'financeiro'].includes(p),
   editarDados: (p, s) => p === 'admin' || (p === 'financeiro' && s.status === 'entrada'),
+  registrarRepasse: (p, s) => ['admin', 'faturamento'].includes(p) && STATUS_ABERTOS.includes(s.status),
   registrarExecucao: (p, s) => ['admin', 'faturamento'].includes(p) && ['analise', 'execucao', 'concluida'].includes(s.status),
   registrarBaixa: (p, s) => ['admin', 'financeiro'].includes(p) && s.status === 'concluida',
   observar: p => ['admin', 'financeiro', 'faturamento'].includes(p),
@@ -92,9 +93,14 @@ export function somarDiasUteis(iso, dias) {
 const DIA = 864e5;
 
 // ---------- Situação derivada ----------
+// Prazo efetivo: a data prevista do repasse, quando o Faturamento já a registrou; senão, o prazo da solicitação.
+export const prazoEfetivo = s => s.repasseData || s.prazo || '';
 export function atrasada(s, hoje = hojeISO()) {
-  return STATUS_ABERTOS.includes(s.status) && !!s.prazo && s.prazo < hoje;
+  const p = prazoEfetivo(s);
+  return STATUS_ABERTOS.includes(s.status) && !!p && p < hoje;
 }
+// Repasse previsto registrado com valor menor que o saldo a reter
+export const repasseInsuficiente = s => s.repasseValor != null && s.repasseValor !== '' && Number(s.repasseValor) < saldoAReter(s);
 export function diasParada(s, agora = Date.now()) {
   const base = s.statusDesde || s.atualizadoEm || s.criadoEm || agora;
   return Math.floor((agora - base) / DIA);
@@ -141,6 +147,13 @@ export function validarSolicitacao(o) {
   }
   return erros;
 }
+export function validarRepasse(o) {
+  const erros = {};
+  if (!o.repasseCliente || o.repasseCliente.trim().length < 2) erros.repasseCliente = 'Informe a grande conta / cliente do repasse.';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(o.repasseData || '')) erros.repasseData = 'Informe a data prevista de pagamento do repasse.';
+  if (o.repasseValor !== null && !(Number(o.repasseValor) > 0)) erros.repasseValor = 'Informe um valor maior que zero, ou deixe em branco.';
+  return erros;
+}
 export function validarExecucao(o, valorSolicitado) {
   const erros = {};
   if (!(Number(o.valorRetido) > 0)) erros.valorRetido = 'Informe o valor efetivamente retido.';
@@ -156,7 +169,8 @@ export const ROTULOS = {
   valor: 'Valor solicitado', tipoDebito: 'Tipo de débito', grandeConta: 'Grande conta', descricao: 'Descrição',
   boletos: 'Boletos a quitar', repasse: 'Repasse de origem', restante: 'Restante ao franqueado', ticket: 'Ticket/aprovação',
   dataSolicitacao: 'Data da solicitação', prazo: 'Prazo', prioridade: 'Prioridade', responsavelNome: 'Responsável',
-  anexos: 'Anexos', valorRetido: 'Valor retido', dataExecucao: 'Data da retenção', execucaoObs: 'Obs. da execução',
+  anexos: 'Anexos', repasseCliente: 'Repasse previsto: cliente', repassePeriodo: 'Repasse previsto: período',
+  repasseData: 'Repasse previsto: data', repasseValor: 'Repasse previsto: valor disponível', valorRetido: 'Valor retido', dataExecucao: 'Data da retenção', execucaoObs: 'Obs. da execução',
   dataBaixa: 'Data da baixa no Asaas', motivoCancelamento: 'Motivo do cancelamento',
 };
 export function diferencas(antes, depois, campos = Object.keys(ROTULOS)) {
@@ -181,7 +195,7 @@ export function filtrar(lista, f, ctx = {}) {
   const hoje = ctx.hoje || hojeISO();
   return lista.filter(s => {
     if (q) {
-      const alvo = semAcento(`${s.numero ? 'ret-' + String(s.numero).padStart(4, '0') : ''} ${s.franqueado} ${s.unidade} ${s.codigoFranquia} ${s.cidadeUf} ${s.grandeConta} ${s.ticket}`);
+      const alvo = semAcento(`${s.numero ? 'ret-' + String(s.numero).padStart(4, '0') : ''} ${s.franqueado} ${s.unidade} ${s.codigoFranquia} ${s.cidadeUf} ${s.grandeConta} ${s.ticket} ${s.repasseCliente || ''}`);
       if (!alvo.includes(q)) return false;
     }
     if (f.status && f.status.length && !f.status.includes(s.status)) return false;
@@ -205,7 +219,7 @@ export function ordenar(lista, modo) {
     valorDesc: (a, b) => (Number(b.valor) || 0) - (Number(a.valor) || 0),
     valorAsc: (a, b) => (Number(a.valor) || 0) - (Number(b.valor) || 0),
     prioridade: (a, b) => prioridadeInfo(b.prioridade).peso - prioridadeInfo(a.prioridade).peso || (a.prazo || '9').localeCompare(b.prazo || '9'),
-    prazo: (a, b) => (a.prazo || '9999').localeCompare(b.prazo || '9999'),
+    prazo: (a, b) => (prazoEfetivo(a) || '9999').localeCompare(prazoEfetivo(b) || '9999'),
   }[modo] || (() => 0);
   return l.sort(cmp);
 }

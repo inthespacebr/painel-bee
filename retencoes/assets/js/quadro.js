@@ -1,6 +1,6 @@
 // Quadro Kanban: colunas, cartões, filtros, ordenação e arrastar-e-soltar.
 import { E, mudou } from './estado.js';
-import { STATUS, statusInfo, filtrar, ordenar, atrasada, semMovimentacao, diasParada, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, podeMover, TIPOS_DEBITO, hojeISO } from './regras.js';
+import { STATUS, statusInfo, filtrar, ordenar, atrasada, prazoEfetivo, repasseInsuficiente, semMovimentacao, diasParada, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, podeMover, TIPOS_DEBITO, hojeISO } from './regras.js';
 import { $, $$, esc, brl, dataBR, icone, iniciais, lerValor, relativo, toast } from './util.js';
 import { moverPara } from './acoes.js';
 
@@ -135,8 +135,9 @@ function cartao(s) {
   const pr = prioridadeInfo(s.prioridade);
   if (s.prioridade === 'urgente') tags.push(`<span class="tag tag-urgente">${icone('bandeira')}Urgente</span>`);
   else if (s.prioridade === 'alta') tags.push(`<span class="tag tag-alta">${icone('bandeira')}Alta</span>`);
-  if (atrasada(s, hoje)) tags.push(`<span class="tag tag-atraso" data-tip="Prazo ${dataBR(s.prazo)} vencido">${icone('alerta')}Atrasada</span>`);
+  if (atrasada(s, hoje)) tags.push(`<span class="tag tag-atraso" data-tip="${s.repasseData ? 'Data prevista do repasse' : 'Prazo'} ${dataBR(prazoEfetivo(s))} passou">${icone('alerta')}Atrasada</span>`);
   else if (semMovimentacao(s, E.config.diasSemMovimento)) tags.push(`<span class="tag tag-parado" data-tip="Sem mudança de coluna desde ${new Date(s.statusDesde || s.criadoEm).toLocaleDateString('pt-BR')}">${icone('relogio')}Parada há ${diasParada(s)}d</span>`);
+  if (s.repasseData && ['entrada', 'analise', 'execucao'].includes(s.status)) tags.push(`<span class="tag ${repasseInsuficiente(s) ? 'tag-parado' : 'tag-repasse'}" data-tip="Repasse previsto${s.repassePeriodo ? ' ' + s.repassePeriodo : ''}${s.repasseValor ? ': ' + brl(s.repasseValor) + ' disponível' : ''}${repasseInsuficiente(s) ? ' (não cobre o saldo)' : ''}">${icone('calendario')}${esc(s.repasseCliente)} · ${dataBR(s.repasseData).slice(0, 5)}</span>`);
   tags.push(`<span class="tag">${esc(tipoNome(s.tipoDebito))}</span>`);
   if (s.grandeConta) tags.push(`<span class="tag tag-conta">${icone('predio')}${esc(s.grandeConta)}</span>`);
   if (s.status === 'concluida' && s.dataBaixa) tags.push(`<span class="tag tag-ok">${icone('check')}Baixado no Asaas</span>`);

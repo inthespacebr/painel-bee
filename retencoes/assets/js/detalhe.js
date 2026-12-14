@@ -1,10 +1,10 @@
 // Painel lateral de detalhe: dados, valores, ações permitidas ao perfil e linha do tempo.
 import { E } from './estado.js';
 import { observarHistoricoDe } from './dados.js';
-import { STATUS, statusInfo, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, atrasada, semMovimentacao, diasParada, pode, podeMover, execucaoRegistrada, perfilNome } from './regras.js';
+import { STATUS, statusInfo, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, atrasada, prazoEfetivo, repasseInsuficiente, semMovimentacao, diasParada, pode, podeMover, execucaoRegistrada, perfilNome } from './regras.js';
 import { $, esc, brl, dataBR, dataHora, icone, toast, copiarTexto, mensagemErro } from './util.js';
 import { moverPara, cancelar, reabrir, observar, registrarBaixa } from './acoes.js';
-import { abrirFormulario, abrirExecucao } from './formulario.js';
+import { abrirFormulario, abrirExecucao, abrirRepasse } from './formulario.js';
 
 let atualId = null, pararHist = null, historico = [], focoAnterior = null;
 
@@ -55,14 +55,17 @@ function render() {
   $('#dSub').textContent = [s.unidade, s.cidadeUf].filter(Boolean).join(' · ');
 
   const alertas = [];
-  if (atrasada(s)) alertas.push(`<div class="d-alerta">${icone('alerta')}<span>Prazo de execução (${dataBR(s.prazo)}) vencido.</span></div>`);
+  if (atrasada(s)) alertas.push(`<div class="d-alerta">${icone('alerta')}<span>${s.repasseData ? `Data prevista do repasse (${dataBR(s.repasseData)}) passou sem a retenção registrada.` : `Prazo de execução (${dataBR(s.prazo)}) vencido.`}</span></div>`);
   else if (semMovimentacao(s, E.config.diasSemMovimento)) alertas.push(`<div class="d-alerta info">${icone('relogio')}<span>Parada em "${esc(st.nome)}" há ${diasParada(s)} dias.</span></div>`);
+  if (repasseInsuficiente(s) && ['entrada', 'analise', 'execucao'].includes(s.status)) alertas.push(`<div class="d-alerta info">${icone('alerta')}<span>O repasse previsto (${brl(s.repasseValor)}) não cobre o saldo a reter: faltam <b>${brl(saldoAReter(s) - Number(s.repasseValor))}</b>.</span></div>`);
+  if (['analise'].includes(s.status) && !s.repasseData && p === 'faturamento') alertas.push(`<div class="d-alerta info">${icone('info')}<span>Registre o repasse previsto: de qual grande conta sai a retenção e quando ela é paga.</span></div>`);
   if (s.status === 'cancelada') alertas.push(`<div class="d-alerta">${icone('cancelar')}<span><b>Cancelada.</b> ${esc(s.motivoCancelamento)}</span></div>`);
   if (s.status === 'concluida' && !s.dataBaixa) alertas.push(`<div class="d-alerta info">${icone('info')}<span>Retenção concluída. Falta registrar a baixa dos boletos no Asaas (Financeiro).</span></div>`);
 
   // Ações conforme o perfil
   const acoes = [];
   if (pode.editarDados(p, s)) acoes.push(`<button class="btn" data-a="editar">${icone('editar')}Editar</button>`);
+  if (pode.registrarRepasse(p, s)) acoes.push(`<button class="btn ${s.status === 'analise' && !s.repasseData ? 'btn-pri' : ''}" data-a="repasse">${icone('calendario')}${s.repasseData ? 'Alterar repasse previsto' : 'Registrar repasse previsto'}</button>`);
   if (pode.registrarExecucao(p, s)) acoes.push(`<button class="btn ${s.status === 'execucao' && !execucaoRegistrada(s) ? 'btn-pri' : ''}" data-a="execucao">${icone('dinheiro')}${execucaoRegistrada(s) ? 'Alterar execução' : 'Registrar execução'}</button>`);
   if (!['concluida', 'cancelada'].includes(s.status) && podeMover(p, s.status, 'concluida')) acoes.push(`<button class="btn btn-ok" data-a="concluir">${icone('check')}Concluir</button>`);
   if (pode.registrarBaixa(p, s)) acoes.push(`<label class="btn" data-tip="Data em que os boletos foram baixados no Asaas">${icone('calendario')}Baixa no Asaas <input type="date" id="dBaixa" value="${esc(s.dataBaixa || '')}" style="background:none;border:0;color:inherit;width:130px"></label>`);
@@ -94,10 +97,14 @@ function render() {
     </div>
     <div class="d-acoes nao-imprimir">${acoes.join('')}</div>
     ${mover}
+    <section class="d-sec"><h3>Repasse previsto (Faturamento)</h3>${s.repasseData ? `<dl class="d-grade">
+      ${campo('Grande conta / cliente', esc(s.repasseCliente))}${campo('Período do repasse', esc(s.repassePeriodo))}
+      ${campo('Data prevista de pagamento', dataBR(s.repasseData))}${campo('Valor disponível', s.repasseValor ? brl(s.repasseValor) : '')}
+    </dl>` : `<p class="mudo" style="margin:0;font-size:13px">Ainda não registrado. O Faturamento informa aqui de qual repasse sai a retenção e quando ele é pago.</p>`}</section>
     <section class="d-sec"><h3>Solicitação</h3><dl class="d-grade">
       ${campo('Franqueado', esc(s.franqueado))}${campo('Unidade', esc(s.unidade))}
       ${campo('Código da franquia', esc(s.codigoFranquia))}${campo('Cidade/UF', esc(s.cidadeUf))}
-      ${campo('Data da solicitação', dataBR(s.dataSolicitacao))}${campo('Prazo para execução', dataBR(s.prazo))}
+      ${campo('Data da solicitação', dataBR(s.dataSolicitacao))}${campo('Prazo para execução', s.repasseData ? `${dataBR(prazoEfetivo(s))} <span class="mudo">(data do repasse; original ${dataBR(s.prazo)})</span>` : dataBR(s.prazo))}
       ${campo('Responsável', esc(s.responsavelNome))}${campo('Ticket / aprovação', esc(s.ticket))}
       ${campo('Boletos a quitar', esc(s.boletos), true)}
       ${campo('Repasse de onde reter', esc(s.repasse), true)}
@@ -122,7 +129,7 @@ function render() {
   ligarAcoes(s);
 }
 
-const COR_EVT = { criacao: '#FFC400', status: '#4C9AFF', edicao: '#A1A1A1', execucao: '#B58CFF', conclusao: '#2FBF71', cancelamento: '#FF5A4F', observacao: '#767676', baixa: '#2FBF71', reabertura: '#FFD633' };
+const COR_EVT = { repasse: '#4C9AFF', criacao: '#FFC400', status: '#4C9AFF', edicao: '#A1A1A1', execucao: '#B58CFF', conclusao: '#2FBF71', cancelamento: '#FF5A4F', observacao: '#767676', baixa: '#2FBF71', reabertura: '#FFD633' };
 function renderTempo() {
   const el = $('#dTempo'); if (!el) return;
   if (!historico.length) { el.innerHTML = '<li class="mudo" style="padding-left:34px">Carregando histórico…</li>'; return; }
@@ -135,8 +142,8 @@ function renderTempo() {
 }
 function fmtMud(campo, v) {
   if (v === '' || v == null) return '(vazio)';
-  if (['valor', 'valorRetido'].includes(campo)) return brl(v);
-  if (['dataSolicitacao', 'prazo', 'dataExecucao', 'dataBaixa'].includes(campo)) return dataBR(v);
+  if (['valor', 'valorRetido', 'repasseValor'].includes(campo)) return brl(v);
+  if (['dataSolicitacao', 'prazo', 'dataExecucao', 'dataBaixa', 'repasseData'].includes(campo)) return dataBR(v);
   if (campo === 'tipoDebito') return tipoNome(v);
   if (campo === 'prioridade') return prioridadeInfo(v).nome;
   return v.length > 140 ? v.slice(0, 140) + '…' : v;
@@ -149,6 +156,7 @@ function ligarAcoes(s) {
     const a = b.dataset.a; s = E.mapa.get(id) || s;
     if (a === 'editar') abrirFormulario(s);
     else if (a === 'execucao') abrirExecucao(s, s.status === 'execucao');
+    else if (a === 'repasse') abrirRepasse(s);
     else if (a === 'concluir') await moverPara(s, 'concluida', { abrirExecucao });
     else if (a === 'cancelar') await cancelar(s);
     else if (a === 'reabrir') await reabrir(s, 'entrada');
@@ -176,6 +184,7 @@ function resumo(s) {
     s.boletos ? `Boletos:\n${s.boletos}` : '',
     s.repasse ? `Repasse de origem:\n${s.repasse}` : '',
     s.restante ? `Restante: ${s.restante}` : '',
+    s.repasseData ? `Repasse previsto: ${s.repasseCliente}${s.repassePeriodo ? ' (' + s.repassePeriodo + ')' : ''}, pagamento em ${dataBR(s.repasseData)}${s.repasseValor ? ', ' + brl(s.repasseValor) + ' disponível' : ''}` : '',
     `Solicitada em ${dataBR(s.dataSolicitacao)} por ${s.responsavelNome}${s.prazo ? ' · prazo ' + dataBR(s.prazo) : ''}`,
     s.ticket ? `Ticket: ${s.ticket}` : '',
     `Link: ${location.origin}${location.pathname}#${s.id}`,

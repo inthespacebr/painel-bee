@@ -81,6 +81,7 @@ export async function criarSolicitacao(dados, eu) {
     tx.set(contadorRef, { ultimo: numero });
     tx.set(solRef, {
       ...dados, numero, status: 'entrada', versao: 1,
+      repasseCliente: '', repassePeriodo: '', repasseData: '', repasseValor: null,
       valorRetido: null, dataExecucao: '', execucaoObs: '', dataBaixa: '', motivoCancelamento: '',
       criadoPor: eu.uid, criadoPorNome: eu.nome, criadoEm: agora, statusDesde: agora,
       ultimaAcao: 'Solicitação criada',

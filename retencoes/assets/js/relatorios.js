@@ -105,7 +105,7 @@ async function exportar() {
   const lista = E.lista.filter(noPeriodo);
   const sufixo = P.de || P.ate ? `${(P.de || 'inicio')}_a_${(P.ate || hojeISO())}` : hojeISO();
   const tipo = await baixarPlanilha(`retencoes-relatorio-${sufixo}`, [
-    { nome: 'Solicitações', linhas: linhasSolicitacoes(lista), moedas: ['Valor solicitado', 'Valor retido', 'Saldo a reter'] },
+    { nome: 'Solicitações', linhas: linhasSolicitacoes(lista), moedas: ['Valor solicitado', 'Valor retido', 'Saldo a reter', 'Repasse previsto: valor'] },
     { nome: 'Por franqueado', linhas: porFranqueado(lista).map(l => ({ Franqueado: l.nome, Unidades: l.unidades, 'Solicitações': l.qtd, Solicitado: l.sol, Retido: l.ret, 'Saldo a reter': l.saldo })), moedas: ['Solicitado', 'Retido', 'Saldo a reter'] },
   ]);
   toast(tipo === 'xlsx' ? 'Relatório exportado em Excel.' : 'Exportado em CSV (o Excel abre normalmente).');

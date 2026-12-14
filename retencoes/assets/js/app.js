@@ -125,7 +125,7 @@ function iniciarApp() {
   document.addEventListener('click', e => { if (!e.target.closest('.pop-wrap')) fecharPops(); });
   $('#exportarQuadroBtn').onclick = async () => {
     const lista = Q.listaFiltrada();
-    const t = await baixarPlanilha(`retencoes-quadro-${new Date().toISOString().slice(0, 10)}`, [{ nome: 'Solicitações', linhas: linhasSolicitacoes(lista), moedas: ['Valor solicitado', 'Valor retido', 'Saldo a reter'] }]);
+    const t = await baixarPlanilha(`retencoes-quadro-${new Date().toISOString().slice(0, 10)}`, [{ nome: 'Solicitações', linhas: linhasSolicitacoes(lista), moedas: ['Valor solicitado', 'Valor retido', 'Saldo a reter', 'Repasse previsto: valor'] }]);
     toast(`${lista.length} solicitações exportadas (${t === 'xlsx' ? 'Excel' : 'CSV'}).`);
   };
 

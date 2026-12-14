@@ -2,12 +2,12 @@
 import { E } from './estado.js';
 import { criarSolicitacao } from './dados.js';
 import { gravar, sincronia } from './acoes.js';
-import { TIPOS_DEBITO, PRIORIDADES, validarSolicitacao, validarExecucao, diferencas, hojeISO, somarDiasUteis, pode, numeroFmt, saldoAReter } from './regras.js';
-import { $, $$, esc, brl, icone, toast, mensagemErro, mascaraMoeda, lerValor, valorParaCampo, confirmar } from './util.js';
+import { TIPOS_DEBITO, PRIORIDADES, validarSolicitacao, validarExecucao, validarRepasse, diferencas, hojeISO, somarDiasUteis, pode, numeroFmt, saldoAReter } from './regras.js';
+import { $, $$, esc, brl, icone, toast, mensagemErro, mascaraMoeda, lerValor, valorParaCampo, confirmar, dataBR } from './util.js';
 import { mudou } from './estado.js';
 import { marcarDestaque } from './quadro.js';
 
-let editando = null, execAlvo = null, sujo = false;
+let editando = null, execAlvo = null, repAlvo = null, sujo = false;
 const CAMPOS = ['franqueado', 'codigoFranquia', 'unidade', 'cidadeUf', 'grandeConta', 'valor', 'tipoDebito', 'prioridade', 'boletos', 'repasse', 'restante', 'dataSolicitacao', 'prazo', 'responsavelUid', 'ticket', 'descricao'];
 
 export function iniciarFormulario() {
@@ -16,6 +16,10 @@ export function iniciarFormulario() {
   f.prioridade.innerHTML = PRIORIDADES.map(p => `<option value="${p.k}">${esc(p.nome)}</option>`).join('');
   mascaraMoeda(f.valor);
   mascaraMoeda($('#frmExec').valorRetido);
+  mascaraMoeda($('#frmRepasse').repasseValor);
+  $('#frmRepasse').addEventListener('submit', e => { e.preventDefault(); salvarRepasse(); });
+  $('#frmRepasse').repasseValor.addEventListener('input', avisoRepasse);
+  $('#rLimpar').onclick = limparRepasse;
   $$('[data-ic]').forEach(el => { el.innerHTML = icone(el.dataset.ic); });
   $$('[data-fechar]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
   $('#addAnexo').onclick = () => addAnexo();
@@ -193,4 +197,54 @@ function padronizarCidade(v) {
   const minus = ['da', 'das', 'de', 'do', 'dos', 'e'];
   const cidade = m[1].toLowerCase().split(/\s+/).map((w, i) => i && minus.includes(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   return `${cidade}/${m[2].toUpperCase()}`;
+}
+
+// ---------- Repasse previsto (Faturamento) ----------
+export function abrirRepasse(s) {
+  if (!pode.registrarRepasse(E.eu.perfil, s)) { toast('Quem registra o repasse previsto é o Faturamento, com o pedido em aberto.', 'aviso', 5500); return; }
+  repAlvo = s;
+  const f = $('#frmRepasse'); f.reset();
+  $('#repErro').textContent = '';
+  $$('.msg-erro', f).forEach(el => el.remove());
+  $('#rResumo').innerHTML = `${esc(numeroFmt(s.numero))} · <b>${esc(s.franqueado)}</b> · a reter <b class="num">${brl(saldoAReter(s))}</b>${s.repasse ? `<br>Indicado pelo Financeiro: ${esc(s.repasse)}` : ''}`;
+  f.repasseCliente.value = s.repasseCliente || s.grandeConta || '';
+  f.repassePeriodo.value = s.repassePeriodo || '';
+  f.repasseData.value = s.repasseData || '';
+  f.repasseValor.value = s.repasseValor ? valorParaCampo(s.repasseValor) : '';
+  $('#rLimpar').hidden = !s.repasseData;
+  atualizarSugestoes();
+  avisoRepasse();
+  $('#dlgRepasse').showModal();
+  f.repasseCliente.focus();
+}
+function avisoRepasse() {
+  if (!repAlvo) return;
+  const v = lerValor($('#frmRepasse').repasseValor.value), saldo = saldoAReter(repAlvo), el = $('#rAviso');
+  el.hidden = !(Number.isFinite(v) && v > 0 && v < saldo);
+  if (!el.hidden) el.innerHTML = `${icone('alerta')}<span>O repasse não cobre o valor: faltam <b>${brl(saldo - v)}</b>. A diferença precisará de outro repasse.</span>`;
+}
+async function salvarRepasse() {
+  const f = $('#frmRepasse'), s = E.mapa.get(repAlvo.id) || repAlvo;
+  const v = lerValor(f.repasseValor.value);
+  const o = { repasseCliente: f.repasseCliente.value.trim(), repassePeriodo: f.repassePeriodo.value.trim(), repasseData: f.repasseData.value, repasseValor: Number.isFinite(v) ? v : null };
+  const erros = validarRepasse(o);
+  $$('.msg-erro', f).forEach(el => el.remove());
+  for (const [k, m] of Object.entries(erros)) {
+    const el = k === 'repasseValor' ? f[k].closest('.moeda') : f[k];
+    const sp = document.createElement('span'); sp.className = 'msg-erro'; sp.textContent = m; el.insertAdjacentElement('afterend', sp);
+  }
+  if (Object.keys(erros).length) return;
+  const mud = diferencas(s, o, ['repasseCliente', 'repassePeriodo', 'repasseData', 'repasseValor']);
+  if (!mud.length) { $('#dlgRepasse').close(); return; }
+  const texto = `${s.repasseData ? 'Alterou' : 'Registrou'} o repasse previsto: ${o.repasseCliente}${o.repassePeriodo ? ' (' + o.repassePeriodo + ')' : ''}, pagamento em ${dataBR(o.repasseData)}${o.repasseValor ? ', ' + brl(o.repasseValor) + ' disponível' : ''}`;
+  const ok = await gravar(s, o, { tipo: 'repasse', texto, mudancas: mud }, 'Repasse previsto registrado.');
+  if (ok) { marcarDestaque(s.id); $('#dlgRepasse').close(); }
+}
+async function limparRepasse() {
+  const s = E.mapa.get(repAlvo.id) || repAlvo;
+  const motivo = await confirmar({ titulo: 'Remover o repasse previsto?', texto: 'O prazo do pedido volta a ser o definido pelo Financeiro.', confirmar: 'Remover', perigo: true, campo: { label: 'Motivo *', min: 3, erro: 'Informe o motivo.' } });
+  if (!motivo) return;
+  const o = { repasseCliente: '', repassePeriodo: '', repasseData: '', repasseValor: null };
+  const ok = await gravar(s, o, { tipo: 'repasse', texto: `Removeu o repasse previsto: ${motivo}`, mudancas: diferencas(s, o, Object.keys(o)) }, 'Repasse previsto removido.');
+  if (ok) $('#dlgRepasse').close();
 }
