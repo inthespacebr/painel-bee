@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<meta name="robots" content="noindex, nofollow">
+<title>Retenções de Repasse · Bee Delivery</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<!-- ============ CARREGANDO ============ -->
+<div class="tela-centro" id="telaCarregando">
+  <div class="marca marca-g"><span class="marca-bee">bee</span><span class="marca-del">DELIVERY</span></div>
+  <div class="spinner" aria-label="Carregando"></div>
+  <p class="mudo" id="carregandoMsg">Conectando ao servidor…</p>
+</div>
+
+<!-- ============ ERRO DE CARREGAMENTO ============ -->
+<div class="tela-centro" id="telaErro" hidden>
+  <div class="cartao-login">
+    <div class="marca"><span class="marca-bee">bee</span><span class="marca-del">DELIVERY</span></div>
+    <h1 class="login-titulo">Não foi possível abrir o sistema</h1>
+    <p class="mudo" id="erroMsg"></p>
+    <button class="btn btn-pri" onclick="location.reload()">Tentar de novo</button>
+  </div>
+</div>
+
+<!-- ============ LOGIN ============ -->
+<div class="tela-centro tela-login" id="telaLogin" hidden>
+  <form class="cartao-login" id="frmLogin" novalidate>
+    <div class="marca"><span class="marca-bee">bee</span><span class="marca-del">DELIVERY</span></div>
+    <h1 class="login-titulo">Retenções de Repasse</h1>
+    <p class="mudo">Entre com o e-mail e a senha cadastrados no Firebase da Bee (o mesmo acesso do Painel de Inadimplência).</p>
+    <label class="campo"><span>E-mail</span><input type="email" id="loginEmail" autocomplete="username" required></label>
+    <label class="campo"><span>Senha</span><input type="password" id="loginSenha" autocomplete="current-password" required></label>
+    <p class="erro-form" id="loginErro" role="alert"></p>
+    <button class="btn btn-pri btn-bloco" type="submit" id="loginBtn">Entrar</button>
+    <button class="btn-link" type="button" id="esqueciBtn">Esqueci minha senha</button>
+  </form>
+</div>
+
+<!-- ============ ACESSO PENDENTE ============ -->
+<div class="tela-centro" id="telaPendente" hidden>
+  <div class="cartao-login">
+    <div class="marca"><span class="marca-bee">bee</span><span class="marca-del">DELIVERY</span></div>
+    <h1 class="login-titulo" id="pendTitulo">Acesso aguardando liberação</h1>
+    <p class="mudo" id="pendTexto">Seu login funcionou, mas um administrador ainda precisa liberar seu acesso e definir seu perfil (Financeiro, Faturamento ou Somente leitura). Esta tela atualiza sozinha assim que isso acontecer.</p>
+    <dl class="pend-dados"><dt>E-mail</dt><dd id="pendEmail"></dd><dt>ID do usuário</dt><dd><code id="pendUid"></code></dd></dl>
+    <button class="btn" id="pendSair">Sair</button>
+  </div>
+</div>
+
+<!-- ============ APLICAÇÃO ============ -->
+<div id="app" hidden>
+  <header class="topo">
+    <div class="topo-marca">
+      <div class="marca marca-p" aria-label="Bee Delivery"><span class="marca-bee">bee</span><span class="marca-del">DELIVERY</span></div>
+      <div class="topo-sep" aria-hidden="true"></div>
+      <div>
+        <h1 class="topo-titulo">Retenções de Repasse</h1>
+        <p class="topo-sub">Gestão e acompanhamento de solicitações de retenção</p>
+      </div>
+    </div>
+    <div class="topo-acoes">
+      <span class="topo-data" id="hojeTxt"></span>
+      <span class="sync" id="sync" data-tip="Estado da conexão com o servidor"></span>
+      <div class="pop-wrap">
+        <button class="btn-ic" id="sinoBtn" aria-label="Notificações" data-tip="Novidades desde que você entrou"><span id="sinoIc"></span><span class="badge" id="sinoBadge" hidden>0</span></button>
+        <div class="pop" id="sinoPop" hidden>
+          <div class="pop-cab"><b>Novidades</b><button class="btn-link" id="notifPermBtn">Ativar avisos do navegador</button></div>
+          <ul class="pop-lista" id="sinoLista"></ul>
+        </div>
+      </div>
+      <div class="pop-wrap">
+        <button class="chip-usuario" id="usuarioBtn" aria-haspopup="true"><span class="avatar" id="avatar"></span><span class="usuario-txt"><b id="usuarioNome"></b><small id="usuarioPerfil"></small></span></button>
+        <div class="pop pop-menu" id="usuarioPop" hidden>
+          <button class="pop-item" id="atalhosBtn"><span id="icAtalhos"></span>Atalhos de teclado</button>
+          <button class="pop-item" id="sairBtn"><span id="icSair"></span>Sair</button>
+        </div>
+      </div>
+      <button class="btn btn-pri" id="novaBtn"><span id="icNova"></span><span>Nova solicitação</span></button>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Indicadores"></section>
+
+  <nav class="abas" role="tablist" id="abas">
+    <button role="tab" data-v="quadro" aria-selected="true"><span data-ic="quadro"></span>Quadro</button>
+    <button role="tab" data-v="indicadores" aria-selected="false"><span data-ic="grafico"></span>Relatórios</button>
+    <button role="tab" data-v="atividade" aria-selected="false"><span data-ic="atividade"></span>Atividade</button>
+    <button role="tab" data-v="usuarios" aria-selected="false" id="abaUsuarios" hidden><span data-ic="usuarios"></span>Usuários</button>
+  </nav>
+
+  <!-- ---------- QUADRO ---------- -->
+  <section class="vista" id="vQuadro">
+    <div class="barra">
+      <label class="busca"><span id="icBusca"></span><input type="search" id="fBusca" placeholder="Buscar franqueado, unidade, nº RET, ticket…  ( / )" aria-label="Buscar"></label>
+      <button class="btn" id="filtrosBtn" aria-expanded="false"><span id="icFiltro"></span>Filtros<span class="badge badge-mini" id="filtrosQtd" hidden></span></button>
+      <label class="tog"><input type="checkbox" id="fAtrasadas"><span>Atrasadas</span></label>
+      <label class="tog"><input type="checkbox" id="fParadas"><span>Sem movimentação</span></label>
+      <label class="tog"><input type="checkbox" id="fCanceladas"><span>Mostrar canceladas</span></label>
+      <label class="sel-ord"><span>Ordenar</span>
+        <select id="fOrdem">
+          <option value="recentes">Mais recentes</option>
+          <option value="antigas">Mais antigas</option>
+          <option value="prioridade">Prioridade</option>
+          <option value="prazo">Prazo mais próximo</option>
+          <option value="valorDesc">Maior valor</option>
+          <option value="valorAsc">Menor valor</option>
+        </select>
+      </label>
+      <button class="btn" id="exportarQuadroBtn" data-tip="Exporta as solicitações filtradas para Excel"><span id="icExp1"></span>Exportar</button>
+    </div>
+    <div class="painel-filtros" id="painelFiltros" hidden>
+      <label class="campo"><span>Solicitadas de</span><input type="date" id="fDe"></label>
+      <label class="campo"><span>até</span><input type="date" id="fAte"></label>
+      <label class="campo"><span>Responsável</span><select id="fResp"><option value="">Todos</option></select></label>
+      <label class="campo"><span>Cidade/UF</span><select id="fCidade"><option value="">Todas</option></select></label>
+      <label class="campo"><span>Tipo de débito</span><select id="fTipo"><option value="">Todos</option></select></label>
+      <label class="campo"><span>Valor mínimo (R$)</span><input id="fMin" inputmode="decimal" placeholder="0,00"></label>
+      <label class="campo"><span>Valor máximo (R$)</span><input id="fMax" inputmode="decimal" placeholder="0,00"></label>
+      <button class="btn" id="limparFiltros">Limpar filtros</button>
+    </div>
+    <p class="resumo-filtro" id="resumoFiltro" aria-live="polite"></p>
+    <div class="quadro" id="quadro"></div>
+  </section>
+
+  <!-- ---------- RELATÓRIOS ---------- -->
+  <section class="vista" id="vIndicadores" hidden>
+    <div class="barra">
+      <label class="campo campo-linha"><span>Período de</span><input type="date" id="rDe"></label>
+      <label class="campo campo-linha"><span>até</span><input type="date" id="rAte"></label>
+      <div class="atalhos-periodo">
+        <button class="chip" data-p="mes">Este mês</button>
+        <button class="chip" data-p="30">Últimos 30 dias</button>
+        <button class="chip" data-p="ano">Este ano</button>
+        <button class="chip" data-p="tudo">Tudo</button>
+      </div>
+      <button class="btn" id="exportarRelBtn"><span id="icExp2"></span>Exportar relatório</button>
+    </div>
+    <p class="mudo nota-periodo" id="notaPeriodo"></p>
+    <div class="graficos">
+      <article class="painel g-larga"><header><h2>Evolução das retenções</h2><p>Valor solicitado por mês da solicitação × valor retido por mês da execução</p></header><div class="g-corpo" id="gEvolucao"></div></article>
+      <article class="painel"><header><h2>Solicitações por status</h2><p>Quantidade no período</p></header><div class="g-corpo" id="gStatus"></div></article>
+      <article class="painel"><header><h2>Pendente × concluído</h2><p>Valores das solicitações não canceladas</p></header><div class="g-corpo" id="gValores"></div></article>
+      <article class="painel g-larga"><header><h2>Histórico de movimentações</h2><p>Ações registradas por dia, últimos 30 dias</p></header><div class="g-corpo" id="gMov"></div></article>
+      <article class="painel g-larga"><header><h2>Resumo por franqueado</h2><p>Solicitado, retido e saldo a reter no período</p></header><div class="tabela-wrap" id="tFranqueados"></div></article>
+    </div>
+  </section>
+
+  <!-- ---------- ATIVIDADE ---------- -->
+  <section class="vista" id="vAtividade" hidden>
+    <div class="painel"><header><h2>Últimas movimentações</h2><p>Tudo o que foi feito no quadro, por quem e quando (atualiza em tempo real)</p></header>
+      <ol class="feed" id="feed"></ol>
+    </div>
+  </section>
+
+  <!-- ---------- USUÁRIOS ---------- -->
+  <section class="vista" id="vUsuarios" hidden>
+    <div class="painel"><header><h2>Usuários e perfis</h2><p>Quem entra pela primeira vez aparece aqui como "Aguardando liberação". Contas de login são criadas no Firebase Console → Authentication.</p></header>
+      <div class="tabela-wrap" id="tUsuarios"></div>
+    </div>
+    <div class="painel"><header><h2>Configurações</h2><p>Valem para todos os usuários</p></header>
+      <form class="form-config" id="frmConfig">
+        <label class="campo"><span>Prazo sugerido para nova solicitação (dias úteis)</span><input type="number" min="0" max="60" id="cfgPrazo" required></label>
+        <label class="campo"><span>Sinalizar cartão sem movimentação após (dias)</span><input type="number" min="1" max="60" id="cfgParado" required></label>
+        <button class="btn btn-pri" type="submit">Salvar configurações</button>
+      </form>
+    </div>
+  </section>
+
+  <footer class="rodape"><span>Bee Delivery · Financeiro e Faturamento</span><span id="versaoTxt"></span></footer>
+</div>
+
+<!-- ============ PAINEL LATERAL: DETALHE ============ -->
+<div class="gaveta-fundo" id="gavetaFundo" hidden></div>
+<aside class="gaveta" id="gaveta" aria-hidden="true" aria-labelledby="dTitulo" role="dialog">
+  <header class="gaveta-cab">
+    <div><span class="d-num" id="dNum"></span><h2 id="dTitulo"></h2><p class="mudo" id="dSub"></p></div>
+    <button class="btn-ic" id="dFechar" aria-label="Fechar (Esc)"><span id="icFechar"></span></button>
+  </header>
+  <div class="gaveta-corpo" id="dCorpo"></div>
+</aside>
+
+<!-- ============ FORMULÁRIO NOVA / EDITAR ============ -->
+<dialog class="modal modal-g" id="dlgForm" aria-labelledby="fTitulo">
+  <form id="frmSol" novalidate>
+    <header class="modal-cab"><h2 id="fTitulo">Nova solicitação de retenção</h2><button type="button" class="btn-ic" data-fechar aria-label="Fechar"><span data-ic="x"></span></button></header>
+    <div class="modal-corpo grade-form">
+      <p class="sec-form">Franqueado</p>
+      <label class="campo c2"><span>Nome do franqueado *</span><input name="franqueado" maxlength="160" autocomplete="off" list="listaFranqueados" placeholder="Ex.: Ricardo Matos"></label>
+      <label class="campo"><span>Unidade / franquia *</span><input name="unidade" maxlength="160" list="listaUnidades" placeholder="Ex.: Teresina - 26"></label>
+      <label class="campo"><span>Código da franquia</span><input name="codigoFranquia" maxlength="40" placeholder="Ex.: 26"></label>
+      <label class="campo"><span>Cidade/UF</span><input name="cidadeUf" maxlength="80" placeholder="Ex.: Teresina/PI"></label>
+      <label class="campo"><span>Empresa de Grande Conta</span><input name="grandeConta" maxlength="120" list="listaContas" placeholder="Ex.: RD Saúde, Pague Menos"></label>
+      <p class="sec-form">Débito e valor</p>
+      <label class="campo"><span>Valor da retenção *</span><div class="moeda"><i>R$</i><input name="valor" inputmode="numeric" placeholder="0,00"></div></label>
+      <label class="campo"><span>Tipo de débito *</span><select name="tipoDebito"></select></label>
+      <label class="campo"><span>Prioridade</span><select name="prioridade"></select></label>
+      <label class="campo c2"><span>Boletos a quitar</span><textarea name="boletos" rows="2" maxlength="4000" placeholder="Um por linha: tipo, vencimento, valor"></textarea></label>
+      <label class="campo c2"><span>Repasse(s) de onde reter</span><textarea name="repasse" rows="2" maxlength="4000" placeholder="Cliente, período, vencimento e valor do repasse"></textarea></label>
+      <label class="campo c2"><span>Restante ao franqueado</span><input name="restante" maxlength="400" placeholder="Ex.: repassar R$ 6.649,61 da Drogaria Globo"></label>
+      <p class="sec-form">Controle</p>
+      <label class="campo"><span>Data da solicitação *</span><input type="date" name="dataSolicitacao"></label>
+      <label class="campo"><span>Prazo para execução</span><input type="date" name="prazo"></label>
+      <label class="campo"><span>Responsável pela solicitação</span><select name="responsavelUid"></select></label>
+      <label class="campo"><span>Ticket / aprovação</span><input name="ticket" maxlength="120" placeholder="Ex.: Yungas 07-12-2026-PJZH"></label>
+      <label class="campo c2"><span>Descrição / observações</span><textarea name="descricao" rows="3" maxlength="4000"></textarea></label>
+      <div class="campo c2"><span>Anexos (links)</span>
+        <p class="ajuda">Cole o link do comprovante, ticket ou planilha (Google Drive, Yungas, Asaas). Arquivos não são enviados para o sistema.</p>
+        <div id="anexosLista" class="anexos-edit"></div>
+        <button type="button" class="btn btn-peq" id="addAnexo"><span data-ic="plus"></span>Adicionar link</button>
+      </div>
+      <p class="erro-form c2" id="formErro" role="alert"></p>
+    </div>
+    <footer class="modal-rod">
+      <span class="mudo" id="formDica">* obrigatório · Ctrl+Enter salva</span>
+      <div><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri" id="formSalvar">Criar solicitação</button></div>
+    </footer>
+  </form>
+</dialog>
+
+<!-- ============ REGISTRAR EXECUÇÃO ============ -->
+<dialog class="modal" id="dlgExec" aria-labelledby="eTitulo">
+  <form id="frmExec" novalidate>
+    <header class="modal-cab"><h2 id="eTitulo">Registrar execução da retenção</h2><button type="button" class="btn-ic" data-fechar aria-label="Fechar"><span data-ic="x"></span></button></header>
+    <div class="modal-corpo grade-form">
+      <p class="mudo c2" id="eResumo"></p>
+      <label class="campo"><span>Valor efetivamente retido *</span><div class="moeda"><i>R$</i><input name="valorRetido" inputmode="numeric" placeholder="0,00"></div></label>
+      <label class="campo"><span>Data da retenção *</span><input type="date" name="dataExecucao"></label>
+      <label class="campo c2"><span>Observação da execução</span><textarea name="execucaoObs" rows="3" maxlength="2000" placeholder="Ex.: retido da RD Pague Menos 21/11–30/11; saldo de R$ 120,00 fica para o próximo repasse"></textarea></label>
+      <label class="tog c2" id="eConcluirWrap"><input type="checkbox" name="concluir"><span>Concluir a solicitação agora</span></label>
+      <p class="erro-form c2" id="execErro" role="alert"></p>
+    </div>
+    <footer class="modal-rod"><span></span><div><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri">Registrar</button></div></footer>
+  </form>
+</dialog>
+
+<!-- ============ CONFIRMAÇÃO ============ -->
+<dialog class="modal modal-p" id="dlgConfirma" aria-labelledby="cfTitulo">
+  <div class="modal-corpo">
+    <h2 id="cfTitulo"></h2>
+    <div class="mudo" id="cfTexto"></div>
+    <label class="campo" id="cfCampoWrap" hidden><span id="cfCampoLabel"></span><textarea id="cfCampo" rows="3" maxlength="2000"></textarea></label>
+    <p class="erro-form" id="cfErro" role="alert"></p>
+  </div>
+  <footer class="modal-rod"><span></span><div><button class="btn" id="cfCancelar">Voltar</button><button class="btn btn-pri" id="cfOk">Confirmar</button></div></footer>
+</dialog>
+
+<!-- ============ ATALHOS ============ -->
+<dialog class="modal modal-p" id="dlgAtalhos" aria-labelledby="atTitulo">
+  <div class="modal-corpo">
+    <h2 id="atTitulo">Atalhos de teclado</h2>
+    <dl class="atalhos">
+      <dt><kbd>N</kbd></dt><dd>Nova solicitação</dd>
+      <dt><kbd>/</kbd></dt><dd>Buscar</dd>
+      <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Quadro, Relatórios, Atividade, Usuários</dd>
+      <dt><kbd>F</kbd></dt><dd>Abrir/fechar filtros</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Fechar painel ou janela</dd>
+      <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>Salvar formulário</dd>
+      <dt><kbd>?</kbd></dt><dd>Esta ajuda</dd>
+    </dl>
+  </div>
+  <footer class="modal-rod"><span></span><div><button class="btn" data-fechar>Fechar</button></div></footer>
+</dialog>
+
+<datalist id="listaFranqueados"></datalist>
+<datalist id="listaUnidades"></datalist>
+<datalist id="listaContas"></datalist>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script type="module" src="assets/js/app.js"></script>
+<noscript><p style="color:#fff;padding:24px">Ative o JavaScript para usar o sistema.</p></noscript>
+</body>
+</html>
