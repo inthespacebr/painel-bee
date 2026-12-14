@@ -226,6 +226,24 @@
   </form>
 </dialog>
 
+<!-- ============ REPASSE PREVISTO ============ -->
+<dialog class="modal" id="dlgRepasse" aria-labelledby="rTitulo">
+  <form id="frmRepasse" novalidate>
+    <header class="modal-cab"><h2 id="rTitulo">Repasse previsto para a retenção</h2><button type="button" class="btn-ic" data-fechar aria-label="Fechar"><span data-ic="x"></span></button></header>
+    <div class="modal-corpo grade-form">
+      <p class="mudo c2" id="rResumo"></p>
+      <label class="campo"><span>Grande conta / cliente *</span><input name="repasseCliente" maxlength="120" list="listaContas" placeholder="Ex.: Pague Menos"></label>
+      <label class="campo"><span>Período do repasse</span><input name="repassePeriodo" maxlength="80" placeholder="Ex.: 01/12 a 15/12"></label>
+      <label class="campo"><span>Data prevista de pagamento *</span><input type="date" name="repasseData"></label>
+      <label class="campo"><span>Valor disponível no repasse</span><div class="moeda"><i>R$</i><input name="repasseValor" inputmode="numeric" placeholder="0,00"></div></label>
+      <p class="ajuda c2">A data prevista passa a ser o prazo do pedido: ele só fica "Atrasado" se a data passar sem a retenção registrada.</p>
+      <p class="d-alerta c2" id="rAviso" hidden></p>
+      <p class="erro-form c2" id="repErro" role="alert"></p>
+    </div>
+    <footer class="modal-rod"><button type="button" class="btn btn-perigo" id="rLimpar" hidden>Remover repasse previsto</button><div><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri">Salvar</button></div></footer>
+  </form>
+</dialog>
+
 <!-- ============ REGISTRAR EXECUÇÃO ============ -->
 <dialog class="modal" id="dlgExec" aria-labelledby="eTitulo">
   <form id="frmExec" novalidate>

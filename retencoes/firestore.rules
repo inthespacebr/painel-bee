@@ -48,7 +48,11 @@ service cloud.firestore {
     function retCamposTodos() {
       return retCamposDados().concat(retCamposControle()).concat(
         ['numero', 'criadoPor', 'criadoPorNome', 'criadoEm',
-         'valorRetido', 'dataExecucao', 'execucaoObs', 'dataBaixa', 'motivoCancelamento']);
+         'valorRetido', 'dataExecucao', 'execucaoObs', 'dataBaixa', 'motivoCancelamento',
+         'repasseCliente', 'repassePeriodo', 'repasseData', 'repasseValor']);
+    }
+    function retCamposRepasse() {
+      return ['repasseCliente', 'repassePeriodo', 'repasseData', 'repasseValor'];
     }
 
     function retSolicitacaoValida(x) {
@@ -68,6 +72,9 @@ service cloud.firestore {
         && (x.valorRetido == null || (x.valorRetido is number && x.valorRetido >= 0))
         && retTexto(x.execucaoObs, 2000) && retTexto(x.motivoCancelamento, 2000)
         && x.versao is int && x.numero is int
+        && retTexto(x.get('repasseCliente', ''), 120) && retTexto(x.get('repassePeriodo', ''), 80)
+        && retData(x.get('repasseData', ''))
+        && (x.get('repasseValor', null) == null || (x.repasseValor is number && x.repasseValor > 0))
         // Só conclui com a execução registrada (valor retido e data).
         && (x.status != 'concluida' || (x.valorRetido is number && x.valorRetido > 0 && x.dataExecucao != ''))
         // Só cancela com justificativa.
@@ -85,7 +92,8 @@ service cloud.firestore {
                   'entrada>analise', 'analise>execucao', 'execucao>concluida',
                   'analise>entrada', 'execucao>analise',
                   'entrada>cancelada', 'analise>cancelada', 'execucao>cancelada'])
-            && k.hasOnly(retCamposControle().concat(['valorRetido', 'dataExecucao', 'execucaoObs', 'motivoCancelamento'])))
+            && k.hasOnly(retCamposControle().concat(retCamposRepasse())
+                 .concat(['valorRetido', 'dataExecucao', 'execucaoObs', 'motivoCancelamento'])))
         || (p == 'financeiro' && (
               (de == para && de == 'entrada' && k.hasOnly(retCamposControle().concat(retCamposDados())))
            || (de == para && de == 'concluida' && k.hasOnly(retCamposControle().concat(['dataBaixa'])))
@@ -129,7 +137,7 @@ service cloud.firestore {
         && request.resource.data.porNome == retUsuario().nome
         && retTempoOk(request.resource.data.em)
         && request.resource.data.tipo in
-             ['criacao', 'status', 'edicao', 'execucao', 'observacao', 'cancelamento', 'conclusao', 'baixa', 'reabertura']
+             ['criacao', 'status', 'edicao', 'execucao', 'observacao', 'cancelamento', 'conclusao', 'baixa', 'reabertura', 'repasse']
         && retTexto(request.resource.data.texto, 2000)
         && request.resource.data.solicitacaoId is string
         && existsAfter(/databases/$(database)/documents/retencoesSolicitacoes/$(request.resource.data.solicitacaoId));

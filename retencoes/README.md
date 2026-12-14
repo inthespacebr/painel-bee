@@ -46,7 +46,7 @@ index.html + assets/  ──── SDK oficial ────▶  Authentication (
 | Perfil | Pode |
 |---|---|
 | Financeiro | Criar; editar enquanto está na Entrada; cancelar (com justificativa); registrar a baixa no Asaas nas concluídas; observações |
-| Faturamento | Entrada → Em análise → Em execução → Concluídas (e voltar uma etapa, com motivo); registrar valor retido e data; cancelar; observações |
+| Faturamento | Entrada → Em análise → Em execução → Concluídas (e voltar uma etapa, com motivo); registrar o **repasse previsto** (grande conta, período, data de pagamento, valor disponível); registrar valor retido e data; cancelar; observações |
 | Administrador | Tudo, mais liberar usuários, reabrir concluídas/canceladas e alterar configurações |
 | Somente leitura | Ver quadro, relatórios e histórico; exportar |
 
@@ -109,6 +109,7 @@ Todos os caminhos são relativos, então o site funciona na raiz de um repositó
 - **Indicadores** calculados dos registros reais e clicáveis (filtram o quadro): total, pendentes, em andamento, concluídas, atrasadas, aguardando retenção e já retido.
 - **Busca** (sem diferenciar acento) por franqueado, unidade, número, ticket, cidade e grande conta. **Filtros:** período, responsável, cidade, tipo, valor mínimo e máximo, atrasadas, sem movimentação. **Ordenação:** data, valor, prioridade, prazo.
 - **Formulário** com validação campo a campo, máscara R$ 0,00, prazo sugerido em dias úteis, sugestões de franqueados e unidades já usados, anexos como links.
+- **Repasse previsto:** o Faturamento registra de qual grande conta sai a retenção, o período, a data prevista de pagamento e o valor disponível. A data vira o prazo do pedido, o cartão mostra "Cliente · data" e o sistema avisa quando o repasse não cobre o saldo.
 - **Painel de detalhe:** valores solicitado, retido e saldo; ações conforme o perfil; copiar resumo para o Slack; imprimir relatório individual; linha do tempo com valor anterior e novo em cada edição; observações.
 - **Relatórios:** evolução mensal (solicitado × retido), quantidade por status, pendente × concluído, movimentações por dia, resumo por franqueado e exportação para Excel.
 - **Atividade:** feed em tempo real com tudo o que foi feito nos últimos 30 dias.
