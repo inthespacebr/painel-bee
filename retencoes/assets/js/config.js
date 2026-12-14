@@ -1,0 +1,31 @@
+// Configuração pública do app web Firebase (projeto inadimplencia-bee, o mesmo do Painel de Inadimplência).
+// Estes valores NÃO são segredos: identificam o projeto para o navegador e são públicos por desenho no
+// Firebase. Quem protege os dados são o login (Firebase Authentication) e as regras do Firestore
+// (arquivo firestore.rules). Nenhuma chave de serviço/administrativa fica neste repositório.
+export const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyDTuVv4rvXo0krQTJzMMAb_PPbPeVLju8s',
+  authDomain: 'inadimplencia-bee.firebaseapp.com',
+  projectId: 'inadimplencia-bee',
+  storageBucket: 'inadimplencia-bee.firebasestorage.app',
+  messagingSenderId: '730705152751',
+  appId: '1:730705152751:web:c7a2c1e1f5c02b5147a91a',
+};
+
+// Versão do SDK carregada do CDN oficial do Google (gstatic). Mesma versão do Painel de Inadimplência.
+export const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/10.13.0';
+
+// Nomes das coleções (separadas das do Painel de Inadimplência para não misturar dados nem regras).
+export const COL = {
+  solicitacoes: 'retencoesSolicitacoes',
+  historico: 'retencoesHistorico',
+  usuarios: 'retencoesUsuarios',
+  config: 'retencoesConfig',
+};
+
+// Valores padrão; o administrador pode alterar dias de alerta em Usuários → Configurações.
+export const PADROES = {
+  diasUteisPrazo: 3,   // prazo sugerido para uma solicitação nova
+  diasSemMovimento: 2, // a partir de quantos dias sem movimentação o cartão fica sinalizado
+};
+
+export const APP_VERSAO = '2.0.0';
