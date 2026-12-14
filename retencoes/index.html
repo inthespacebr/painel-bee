@@ -80,6 +80,13 @@
       <div class="pop-wrap">
         <button class="chip-usuario" id="usuarioBtn" aria-haspopup="true"><span class="avatar" id="avatar"></span><span class="usuario-txt"><b id="usuarioNome"></b><small id="usuarioPerfil"></small></span></button>
         <div class="pop pop-menu" id="usuarioPop" hidden>
+          <div id="verComoMenu" hidden>
+            <p class="pop-rot">Ver a tela como</p>
+            <button class="pop-item" data-ver="faturamento"><span data-ic="usuario"></span>Faturamento</button>
+            <button class="pop-item" data-ver="financeiro"><span data-ic="usuario"></span>Financeiro</button>
+            <button class="pop-item" data-ver="leitura"><span data-ic="usuario"></span>Somente leitura</button>
+            <hr class="pop-sep">
+          </div>
           <button class="pop-item" id="atalhosBtn"><span id="icAtalhos"></span>Atalhos de teclado</button>
           <button class="pop-item" id="sairBtn"><span id="icSair"></span>Sair</button>
         </div>
@@ -87,6 +94,11 @@
       <button class="btn btn-pri" id="novaBtn"><span id="icNova"></span><span>Nova solicitação</span></button>
     </div>
   </header>
+
+  <div class="faixa-vercomo" id="faixaVerComo" hidden role="status">
+    <span data-ic="info"></span><span>Você está vendo a tela como <b id="verComoNome"></b>. Nada é gravado neste modo.</span>
+    <button class="btn btn-peq" id="sairVerComo">Voltar para Administrador</button>
+  </div>
 
   <section class="kpis" id="kpis" aria-label="Indicadores"></section>
 
