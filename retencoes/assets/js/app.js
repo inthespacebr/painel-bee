@@ -46,8 +46,9 @@ let assinaturas = [], appIniciado = false, primeiraCarga = true, online = naviga
         mostrar('telaPendente');
         return;
       }
-      const mudouPerfil = E.eu && E.eu.perfil !== cad.perfil;
-      E.eu = { ...cad, uid: user.uid };
+      const mudouPerfil = E.eu && E.eu.perfilReal !== cad.perfil;
+      E.eu = { ...cad, uid: user.uid, perfilReal: cad.perfil };
+      aplicarVerComo();
       if (!appIniciado) iniciarApp(); else if (mudouPerfil) { toast(`Seu perfil agora é ${perfilNome(cad.perfil)}.`, 'aviso'); }
       if (!assinaturas.length) assinarDados();
       mostrar('app');
@@ -113,6 +114,8 @@ function iniciarApp() {
 
   $('#novaBtn').onclick = () => abrirFormulario();
   $('#sairBtn').onclick = async () => { fecharPops(); if (await confirmar({ titulo: 'Sair do sistema?', confirmar: 'Sair' })) D.sair(); };
+  $$('#verComoMenu [data-ver]').forEach(b => b.onclick = () => verComo(b.dataset.ver === E.verComo ? null : b.dataset.ver));
+  $('#sairVerComo').onclick = () => verComo(null);
   $('#atalhosBtn').onclick = () => { fecharPops(); $('#dlgAtalhos').showModal(); };
   $('#usuarioBtn').onclick = e => { e.stopPropagation(); alternarPop('#usuarioPop'); };
   $('#sinoBtn').onclick = e => { e.stopPropagation(); alternarPop('#sinoPop'); if (!$('#sinoPop').hidden) { E.novidades.forEach(n => n.lida = true); renderSino(); } };
@@ -148,13 +151,33 @@ function iniciarApp() {
   });
 }
 
+// ================= Ver como (administrador) =================
+function aplicarVerComo() {
+  let v = null;
+  try { v = sessionStorage.getItem('retencoesVerComo'); } catch (e) { /* sem storage */ }
+  if (E.eu.perfilReal !== 'admin' || !['financeiro', 'faturamento', 'leitura'].includes(v)) v = null;
+  D.modoVisualizacao.ativo = !!v;
+  E.eu.perfil = v || E.eu.perfilReal;
+  E.verComo = v;
+}
+function verComo(perfil) {
+  try { perfil ? sessionStorage.setItem('retencoesVerComo', perfil) : sessionStorage.removeItem('retencoesVerComo'); } catch (e) { /* sem storage */ }
+  aplicarVerComo(); fecharPops(); fecharDetalhe();
+  cabecalho(); mudou({});
+  toast(perfil ? `Vendo a tela como ${perfilNome(perfil)}. Nada é gravado neste modo.` : 'De volta ao perfil Administrador.', perfil ? 'aviso' : 'ok');
+}
+
 function cabecalho() {
   $('#hojeTxt').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
   $('#avatar').textContent = iniciais(E.eu.nome);
   $('#usuarioNome').textContent = E.eu.nome;
-  $('#usuarioPerfil').textContent = perfilNome(E.eu.perfil);
+  $('#usuarioPerfil').textContent = E.verComo ? `Admin · vendo como ${perfilNome(E.eu.perfil)}` : perfilNome(E.eu.perfil);
   $('#novaBtn').hidden = !pode.criar(E.eu.perfil);
   $('#abaUsuarios').hidden = E.eu.perfil !== 'admin';
+  $('#verComoMenu').hidden = E.eu.perfilReal !== 'admin';
+  $$('#verComoMenu [data-ver]').forEach(b => b.classList.toggle('ativo', b.dataset.ver === E.verComo));
+  $('#faixaVerComo').hidden = !E.verComo;
+  if (E.verComo) $('#verComoNome').textContent = perfilNome(E.verComo);
   if (E.vista === 'usuarios' && E.eu.perfil !== 'admin') irPara('quadro');
 }
 

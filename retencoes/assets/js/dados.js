@@ -64,6 +64,11 @@ export function observarConfig(cb) {
 }
 
 // ---------- Gravações ----------
+// Modo "ver como" do administrador: a tela imita outro perfil e nenhuma gravação é feita.
+export const modoVisualizacao = { ativo: false };
+function bloquearSeVisualizacao() {
+  if (modoVisualizacao.ativo) { const e = new Error('Modo "ver como": nada é gravado. Volte para Administrador para executar ações.'); e.code = 'visualizacao'; throw e; }
+}
 const assinatura = eu => ({ atualizadoPor: eu.uid, atualizadoPorNome: eu.nome, atualizadoEm: Date.now() });
 
 function eventoBase(eu, solicitacaoId, numero) {
@@ -71,6 +76,7 @@ function eventoBase(eu, solicitacaoId, numero) {
 }
 
 export async function criarSolicitacao(dados, eu) {
+  bloquearSeVisualizacao();
   const contadorRef = fb.doc(fb.db, COL.config, 'contador');
   const solRef = fb.doc(fb.collection(fb.db, COL.solicitacoes));
   const histRef = fb.doc(fb.collection(fb.db, COL.historico));
@@ -95,6 +101,7 @@ export async function criarSolicitacao(dados, eu) {
 // Aplica uma alteração com controle de versão e grava o evento de histórico na mesma transação.
 // `evento` = { tipo, texto, de?, para?, mudancas? }
 export async function alterarSolicitacao(id, versaoEsperada, campos, evento, eu) {
+  bloquearSeVisualizacao();
   const ref = fb.doc(fb.db, COL.solicitacoes, id);
   const histRef = fb.doc(fb.collection(fb.db, COL.historico));
   await fb.runTransaction(fb.db, async tx => {
@@ -110,9 +117,11 @@ export async function alterarSolicitacao(id, versaoEsperada, campos, evento, eu)
 }
 
 export async function atualizarUsuario(uid, campos, eu) {
+  bloquearSeVisualizacao();
   await fb.updateDoc(fb.doc(fb.db, COL.usuarios, uid), { ...campos, alteradoPor: eu.uid, alteradoEm: Date.now() });
 }
 export async function salvarConfig(campos, eu) {
+  bloquearSeVisualizacao();
   await fb.setDoc(fb.doc(fb.db, COL.config, 'geral'), { ...campos, alteradoPor: eu.uid, alteradoEm: Date.now() }, { merge: true });
 }
 

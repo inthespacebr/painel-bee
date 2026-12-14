@@ -23,8 +23,9 @@ export async function gravar(s, campos, evento, msgOk) {
     if (e instanceof ConflitoError || e.code === 'conflito') {
       toast(`${numeroFmt(s.numero)} foi alterada por ${e.atual?.atualizadoPorNome || 'outra pessoa'} agora há pouco. Os dados na tela já foram atualizados: confira e repita a ação.`, 'aviso', 7000);
     } else {
-      console.error(e);
-      toast('Não foi possível salvar: ' + mensagemErro(e), 'erro', 7000);
+      if (e.code !== 'visualizacao') console.error(e);
+      if (e.code === 'visualizacao') toast(e.message, 'aviso', 5000);
+      else toast('Não foi possível salvar: ' + mensagemErro(e), 'erro', 7000);
     }
     return false;
   } finally { sincronia.pendentes--; mudou({ sync: true }); }

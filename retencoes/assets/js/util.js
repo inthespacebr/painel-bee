@@ -75,6 +75,7 @@ export function mensagemErro(e) {
     'auth/network-request-failed': 'Sem conexão com a internet.',
     'auth/user-disabled': 'Este usuário foi desativado.',
     'conflito': e && e.message,
+    'visualizacao': e && e.message,
   };
   return mapa[c] || (e && e.message) || 'Erro inesperado.';
 }
