@@ -125,6 +125,13 @@ input[type=date] { color-scheme: dark; }
 .pop-item:hover { background: var(--cinza-esc); }
 @keyframes surge { from { opacity: 0; transform: translateY(-4px); } }
 
+/* ---------- Modo "ver como" ---------- */
+.faixa-vercomo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px clamp(14px, 2.4vw, 32px) 0; padding: 10px 14px; border-radius: var(--raio); background: rgba(76,154,255,.12); border: 1px solid rgba(76,154,255,.45); color: #CFE2FF; font-size: 13.5px; }
+.faixa-vercomo b { color: #fff; }
+.faixa-vercomo .btn { margin-left: auto; }
+.pop-rot { margin: 4px 10px 2px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--mudo2); }
+.pop-sep { border: 0; border-top: 1px solid var(--linha); margin: 6px 4px; }
+
 /* ---------- KPIs ---------- */
 .kpis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; padding: 16px clamp(14px, 2.4vw, 32px) 4px; }
 .kpi { position: relative; text-align: left; background: var(--preto2); border: 1px solid var(--linha); border-radius: var(--raio); padding: 12px 14px 13px; display: grid; gap: 3px; transition: border-color .15s, transform .15s; }
