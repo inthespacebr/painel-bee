@@ -1,17 +1,17 @@
 // Ponto de entrada: login, perfil, assinaturas em tempo real, cabeçalho, indicadores, abas e atalhos.
-import { iniciarFirebase } from './firebase.js';
-import { APP_VERSAO } from './config.js';
-import * as D from './dados.js';
-import { E, aoMudar, mudou } from './estado.js';
-import { indicadores, perfilNome, numeroFmt, statusInfo, pode, STATUS_ABERTOS } from './regras.js';
-import { $, $$, esc, brl, inteiro, icone, iniciais, toast, mensagemErro, relativo, dataHora, confirmar } from './util.js';
-import { sincronia } from './acoes.js';
-import * as Q from './quadro.js';
-import { iniciarFormulario, abrirFormulario, abrirExecucao } from './formulario.js';
-import { iniciarDetalhe, abrirDetalhe, fecharDetalhe, atualizarDetalhe, detalheAberto } from './detalhe.js';
-import * as R from './relatorios.js';
-import * as U from './usuarios.js';
-import { baixarPlanilha, linhasSolicitacoes } from './exportar.js';
+import { iniciarFirebase } from './firebase.js?v=20261218b';
+import { APP_VERSAO } from './config.js?v=20261218b';
+import * as D from './dados.js?v=20261218b';
+import { E, aoMudar, mudou } from './estado.js?v=20261218b';
+import { indicadores, perfilNome, numeroFmt, statusInfo, pode, STATUS_ABERTOS } from './regras.js?v=20261218b';
+import { $, $$, esc, brl, inteiro, icone, iniciais, toast, mensagemErro, relativo, dataHora, confirmar } from './util.js?v=20261218b';
+import { sincronia } from './acoes.js?v=20261218b';
+import * as Q from './quadro.js?v=20261218b';
+import { iniciarFormulario, abrirFormulario, abrirExecucao } from './formulario.js?v=20261218b';
+import { iniciarDetalhe, abrirDetalhe, fecharDetalhe, atualizarDetalhe, detalheAberto } from './detalhe.js?v=20261218b';
+import * as R from './relatorios.js?v=20261218b';
+import * as U from './usuarios.js?v=20261218b';
+import { baixarPlanilha, linhasSolicitacoes } from './exportar.js?v=20261218b';
 
 const telas = ['telaCarregando', 'telaErro', 'telaLogin', 'telaPendente', 'app'];
 const mostrar = id => telas.forEach(t => { $('#' + t).hidden = t !== id; });

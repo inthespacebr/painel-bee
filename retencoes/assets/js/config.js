@@ -28,4 +28,9 @@ export const PADROES = {
   diasSemMovimento: 2, // a partir de quantos dias sem movimentação o cartão fica sinalizado
 };
 
-export const APP_VERSAO = '2.0.0';
+// Endereço do intermediário (Google Apps Script) que avisa no Slack a cada nova solicitação.
+// Não é segredo: o script só aceita pedidos de quem está logado no quadro e lê os dados do banco.
+// Vazio = aviso desligado.
+export const AVISO_SLACK_URL = 'https://script.google.com/macros/s/AKfycbxw4zF1E53INUO1710JIRnC454VxmGWlTHf-H_N4ObXDRNXqaZ3YJU5NNtcVHc2XNxR/exec';
+
+export const APP_VERSAO = '2.3.0';

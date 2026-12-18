@@ -1,9 +1,9 @@
 // Camada de dados: toda leitura e gravação no Firestore passa por aqui.
 // Cada alteração de solicitação é gravada numa transação junto com o seu evento de histórico,
 // com controle de versão (campo `versao`) para não sobrescrever a edição de outra pessoa.
-import { fb } from './firebase.js';
-import { COL, PADROES } from './config.js';
-import { STATUS_ABERTOS } from './regras.js';
+import { fb } from './firebase.js?v=20261218b';
+import { COL, PADROES, AVISO_SLACK_URL } from './config.js?v=20261218b';
+import { STATUS_ABERTOS } from './regras.js?v=20261218b';
 
 export class ConflitoError extends Error {
   constructor(atual) { super('Esta solicitação foi alterada por outra pessoa enquanto você editava.'); this.atual = atual; this.code = 'conflito'; }
@@ -73,6 +73,16 @@ const assinatura = eu => ({ atualizadoPor: eu.uid, atualizadoPorNome: eu.nome, a
 
 function eventoBase(eu, solicitacaoId, numero) {
   return { solicitacaoId, numero, por: eu.uid, porNome: eu.nome, em: Date.now() };
+}
+
+// Aviso no Slack (sem bloquear a tela): manda o id e o login atual para o intermediário.
+export async function avisarSlack(id) {
+  if (!AVISO_SLACK_URL) return;
+  try {
+    const u = fb.auth.currentUser; if (!u) return;
+    const idToken = await u.getIdToken();
+    await fetch(AVISO_SLACK_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ id, idToken }) });
+  } catch (e) { console.warn('Aviso no Slack não enviado:', e); }
 }
 
 export async function criarSolicitacao(dados, eu) {

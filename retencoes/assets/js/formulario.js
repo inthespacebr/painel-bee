@@ -1,11 +1,11 @@
 // Formulário de nova solicitação / edição e diálogo de registro da execução.
-import { E } from './estado.js';
-import { criarSolicitacao } from './dados.js';
-import { gravar, sincronia } from './acoes.js';
-import { TIPOS_DEBITO, PRIORIDADES, validarSolicitacao, validarExecucao, validarRepasse, diferencas, hojeISO, somarDiasUteis, pode, numeroFmt, saldoAReter } from './regras.js';
-import { $, $$, esc, brl, icone, toast, mensagemErro, mascaraMoeda, lerValor, valorParaCampo, confirmar, dataBR } from './util.js';
-import { mudou } from './estado.js';
-import { marcarDestaque } from './quadro.js';
+import { E } from './estado.js?v=20261218b';
+import { criarSolicitacao, avisarSlack } from './dados.js?v=20261218b';
+import { gravar, sincronia } from './acoes.js?v=20261218b';
+import { TIPOS_DEBITO, PRIORIDADES, validarSolicitacao, validarExecucao, validarRepasse, diferencas, hojeISO, somarDiasUteis, pode, numeroFmt, saldoAReter } from './regras.js?v=20261218b';
+import { $, $$, esc, brl, icone, toast, mensagemErro, mascaraMoeda, lerValor, valorParaCampo, confirmar, dataBR } from './util.js?v=20261218b';
+import { mudou } from './estado.js?v=20261218b';
+import { marcarDestaque } from './quadro.js?v=20261218b';
 
 let editando = null, execAlvo = null, repAlvo = null, sujo = false;
 const CAMPOS = ['franqueado', 'codigoFranquia', 'unidade', 'cidadeUf', 'grandeConta', 'valor', 'tipoDebito', 'prioridade', 'boletos', 'repasse', 'restante', 'dataSolicitacao', 'prazo', 'responsavelUid', 'ticket', 'descricao'];
@@ -124,6 +124,7 @@ async function salvar() {
   try {
     if (!editando) {
       const id = await criarSolicitacao(o, E.eu);
+      avisarSlack(id);
       marcarDestaque(id);
       toast(`Solicitação criada para ${o.franqueado} (${brl(o.valor)}). Ela já aparece na Entrada para o Faturamento.`, 'ok', 5000);
     } else {
