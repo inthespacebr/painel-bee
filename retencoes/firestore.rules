@@ -181,36 +181,6 @@ service cloud.firestore {
         && (uid != request.auth.uid || (request.resource.data.perfil == 'admin' && request.resource.data.ativo == true));
       allow delete: if false;
     }
-    // Próximos repasses por franqueado: só o Faturamento cadastra e altera; todos com leitura consultam.
-    // Nada é apagado: "remover" grava ativo = false.
-    function retRepassePrevValido(x) {
-      return x.keys().hasOnly(['franqueado', 'unidade', 'grandeConta', 'periodo', 'data', 'valor', 'obs', 'ativo', 'versao',
-                               'criadoPor', 'criadoPorNome', 'criadoEm', 'atualizadoPor', 'atualizadoPorNome', 'atualizadoEm'])
-        && retTexto(x.franqueado, 160) && x.franqueado.size() >= 3
-        && retTexto(x.unidade, 160) && retTexto(x.grandeConta, 120) && x.grandeConta.size() >= 2
-        && retTexto(x.periodo, 80) && retTexto(x.obs, 1000)
-        && retData(x.data) && x.data != ''
-        && x.valor is number && x.valor > 0 && x.valor <= 10000000
-        && x.ativo is bool && x.versao is int;
-    }
-    match /retencoesRepassesPrevistos/{id} {
-      allow read: if retPerfil(retLeitores());
-      allow create: if retPerfil(['faturamento'])
-        && retRepassePrevValido(request.resource.data)
-        && request.resource.data.ativo == true && request.resource.data.versao == 1
-        && request.resource.data.criadoPor == request.auth.uid
-        && request.resource.data.criadoPorNome == retUsuario().nome
-        && request.resource.data.atualizadoPor == request.auth.uid
-        && retTempoOk(request.resource.data.criadoEm);
-      allow update: if retPerfil(['faturamento'])
-        && retRepassePrevValido(request.resource.data)
-        && request.resource.data.versao == resource.data.versao + 1
-        && request.resource.data.atualizadoPor == request.auth.uid
-        && request.resource.data.atualizadoPorNome == retUsuario().nome
-        && retTempoOk(request.resource.data.atualizadoEm)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['criadoPor', 'criadoPorNome', 'criadoEm']);
-      allow delete: if false;
-    }
     // ===================== FIM RETENÇÕES =====================
   }
 }

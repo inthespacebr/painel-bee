@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/app.css?v=20261218c">
+<link rel="stylesheet" href="assets/css/app.css?v=20261218b">
 </head>
 <body>
 
@@ -104,7 +104,6 @@
 
   <nav class="abas" role="tablist" id="abas">
     <button role="tab" data-v="quadro" aria-selected="true"><span data-ic="quadro"></span>Quadro</button>
-    <button role="tab" data-v="repasses" aria-selected="false"><span data-ic="calendario"></span>Próximos repasses</button>
     <button role="tab" data-v="indicadores" aria-selected="false"><span data-ic="grafico"></span>Relatórios</button>
     <button role="tab" data-v="atividade" aria-selected="false"><span data-ic="atividade"></span>Atividade</button>
     <button role="tab" data-v="usuarios" aria-selected="false" id="abaUsuarios" hidden><span data-ic="usuarios"></span>Usuários</button>
@@ -142,19 +141,6 @@
     </div>
     <p class="resumo-filtro" id="resumoFiltro" aria-live="polite"></p>
     <div class="quadro" id="quadro"></div>
-  </section>
-
-  <!-- ---------- PRÓXIMOS REPASSES ---------- -->
-  <section class="vista" id="vRepasses" hidden>
-    <div class="barra">
-      <label class="busca"><span data-ic="busca"></span><input type="search" id="rpBusca" placeholder="Buscar franqueado, unidade ou grande conta" aria-label="Buscar repasses"></label>
-      <label class="tog"><input type="checkbox" id="rpVencidos"><span>Mostrar datas que já passaram</span></label>
-      <span class="mudo rp-quem" id="rpQuemEdita"></span>
-      <button class="btn btn-pri" id="rpNovo" hidden></button>
-    </div>
-    <p class="resumo-filtro" id="rpResumo" aria-live="polite"></p>
-    <p class="ajuda rp-ajuda">Cada repasse é aplicado, em ordem de vencimento, sobre as solicitações abertas do franqueado no quadro (da de prazo mais próximo para a mais distante). Assim dá para ver quais débitos cada repasse cobre, o que sobra e o que ainda falta.</p>
-    <div id="rpLista"></div>
   </section>
 
   <!-- ---------- RELATÓRIOS ---------- -->
@@ -270,25 +256,6 @@
   </form>
 </dialog>
 
-<!-- ============ PRÓXIMO REPASSE (Faturamento) ============ -->
-<dialog class="modal" id="dlgRepPrev" aria-labelledby="rpTitulo">
-  <form id="frmRepPrev" novalidate>
-    <header class="modal-cab"><h2 id="rpTitulo">Novo repasse</h2><button type="button" class="btn-ic" data-fechar aria-label="Fechar"><span data-ic="x"></span></button></header>
-    <div class="modal-corpo grade-form">
-      <label class="campo c2"><span>Franqueado *</span><input name="franqueado" maxlength="160" list="rpListaFranq" autocomplete="off" placeholder="Use o mesmo nome do quadro (ex.: LEANDRO GONÇALVES)"></label>
-      <label class="campo"><span>Unidade(s)</span><input name="unidade" maxlength="160" list="rpListaUni" autocomplete="off" placeholder="Ex.: Uberlândia - 19"></label>
-      <label class="campo"><span>Grande conta *</span><input name="grandeConta" maxlength="120" list="listaContas" autocomplete="off" placeholder="Ex.: Americanas"></label>
-      <label class="campo"><span>Data de vencimento do repasse *</span><input type="date" name="data"></label>
-      <label class="campo"><span>Valor do repasse *</span><div class="moeda"><i>R$</i><input name="valor" inputmode="numeric" placeholder="0,00"></div></label>
-      <label class="campo c2"><span>Período de referência</span><input name="periodo" maxlength="80" placeholder="Ex.: 23/11 a 29/11"></label>
-      <label class="campo c2"><span>Observação</span><textarea name="obs" rows="2" maxlength="1000" placeholder="Opcional"></textarea></label>
-      <p class="erro-form c2" id="rpErro" role="alert"></p>
-    </div>
-    <footer class="modal-rod"><button type="button" class="btn btn-perigo" id="rpRemover" hidden>Remover</button><div><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri" id="rpSalvar">Salvar</button></div></footer>
-  </form>
-  <datalist id="rpListaFranq"></datalist><datalist id="rpListaUni"></datalist>
-</dialog>
-
 <!-- ============ REGISTRAR EXECUÇÃO ============ -->
 <dialog class="modal" id="dlgExec" aria-labelledby="eTitulo">
   <form id="frmExec" novalidate>
@@ -323,7 +290,7 @@
     <dl class="atalhos">
       <dt><kbd>N</kbd></dt><dd>Nova solicitação</dd>
       <dt><kbd>/</kbd></dt><dd>Buscar</dd>
-      <dt><kbd>1</kbd>–<kbd>5</kbd></dt><dd>Quadro, Próximos repasses, Relatórios, Atividade, Usuários</dd>
+      <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Quadro, Relatórios, Atividade, Usuários</dd>
       <dt><kbd>F</kbd></dt><dd>Abrir/fechar filtros</dd>
       <dt><kbd>Esc</kbd></dt><dd>Fechar painel ou janela</dd>
       <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>Salvar formulário</dd>
@@ -339,7 +306,7 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
-<script type="module" src="assets/js/app.js?v=20261218c"></script>
+<script type="module" src="assets/js/app.js?v=20261218b"></script>
 <noscript><p style="color:#fff;padding:24px">Ative o JavaScript para usar o sistema.</p></noscript>
 </body>
 </html>
