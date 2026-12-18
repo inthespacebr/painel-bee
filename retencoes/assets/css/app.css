@@ -212,9 +212,11 @@ button.kpi:hover { border-color: var(--linha-forte); transform: translateY(-1px)
 /* ---------- Gaveta de detalhe ---------- */
 .gaveta-fundo { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 50; animation: fundo .2s; }
 @keyframes fundo { from { opacity: 0; } }
-.gaveta { position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 100vw); background: var(--preto2); border-left: 1px solid var(--linha-forte); z-index: 51; display: flex; flex-direction: column;
-  transform: translateX(105%); transition: transform .26s var(--ease); box-shadow: -20px 0 60px rgba(0,0,0,.5); }
-.gaveta.aberta { transform: none; }
+.gaveta { position: fixed; top: 50%; left: 50%; width: min(900px, 94vw); max-height: 90vh; background: var(--preto2); border: 1px solid var(--linha-forte); border-radius: 16px; z-index: 51; display: flex; flex-direction: column; overflow: hidden;
+  transform: translate(-50%, -48%) scale(.97); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform .22s var(--ease), opacity .18s, visibility 0s linear .22s; box-shadow: 0 30px 90px rgba(0,0,0,.65); }
+.gaveta.aberta { transform: translate(-50%, -50%); opacity: 1; visibility: visible; pointer-events: auto; transition: transform .22s var(--ease), opacity .18s; }
+.gaveta-fundo { backdrop-filter: blur(2px); }
 .gaveta-cab { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 18px 20px 14px; border-bottom: 1px solid var(--linha); }
 .gaveta-cab h2 { margin: 2px 0 0; font-size: 20px; font-weight: 800; color: var(--branco); line-height: 1.2; }
 .gaveta-cab p { margin: 3px 0 0; font-size: 13px; }
@@ -343,6 +345,7 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
   .d-valores { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 600px) {
+  .gaveta { width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; border: 0; }
   .topo { gap: 10px; } .topo-sep, .topo-marca > div:last-child .topo-sub { display: none; }
   .topo-titulo { font-size: 15px; }
   #novaBtn span:last-child { display: none; } #novaBtn { width: 38px; padding: 0; }
@@ -359,7 +362,7 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
   :root { color-scheme: light; }
   html, body { background: #fff !important; color: #111; }
   #app, .gaveta-fundo, .toasts, .tip, .gaveta-cab .btn-ic, .d-acoes, .d-mover, .d-obs, .nao-imprimir { display: none !important; }
-  .gaveta { position: static; transform: none; width: auto; border: 0; box-shadow: none; background: #fff; color: #111; display: block !important; }
+  .gaveta { position: static; transform: none !important; opacity: 1 !important; visibility: visible !important; width: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none; background: #fff; color: #111; display: block !important; overflow: visible; }
   .gaveta-corpo { overflow: visible; padding: 0; }
   .gaveta-cab { border-bottom: 3px solid #FFC400; padding: 0 0 10px; }
   .gaveta-cab h2, .d-grade dd, .lt-cab b, .lt-txt, .d-valores b { color: #111 !important; }
