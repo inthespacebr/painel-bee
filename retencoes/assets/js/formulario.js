@@ -1,11 +1,11 @@
 // Formulário de nova solicitação / edição e diálogo de registro da execução.
-import { E } from './estado.js?v=20261218b';
-import { criarSolicitacao, avisarSlack } from './dados.js?v=20261218b';
-import { gravar, sincronia } from './acoes.js?v=20261218b';
-import { TIPOS_DEBITO, PRIORIDADES, validarSolicitacao, validarExecucao, validarRepasse, diferencas, hojeISO, somarDiasUteis, pode, numeroFmt, saldoAReter } from './regras.js?v=20261218b';
-import { $, $$, esc, brl, icone, toast, mensagemErro, mascaraMoeda, lerValor, valorParaCampo, confirmar, dataBR } from './util.js?v=20261218b';
-import { mudou } from './estado.js?v=20261218b';
-import { marcarDestaque } from './quadro.js?v=20261218b';
+import { E } from './estado.js?v=20261218c';
+import { criarSolicitacao, avisarSlack } from './dados.js?v=20261218c';
+import { gravar, sincronia } from './acoes.js?v=20261218c';
+import { TIPOS_DEBITO, PRIORIDADES, validarSolicitacao, validarExecucao, validarRepasse, diferencas, hojeISO, somarDiasUteis, pode, numeroFmt, saldoAReter } from './regras.js?v=20261218c';
+import { $, $$, esc, brl, icone, toast, mensagemErro, mascaraMoeda, lerValor, valorParaCampo, confirmar, dataBR } from './util.js?v=20261218c';
+import { mudou } from './estado.js?v=20261218c';
+import { marcarDestaque } from './quadro.js?v=20261218c';
 
 let editando = null, execAlvo = null, repAlvo = null, sujo = false;
 const CAMPOS = ['franqueado', 'codigoFranquia', 'unidade', 'cidadeUf', 'grandeConta', 'valor', 'tipoDebito', 'prioridade', 'boletos', 'repasse', 'restante', 'dataSolicitacao', 'prazo', 'responsavelUid', 'ticket', 'descricao'];

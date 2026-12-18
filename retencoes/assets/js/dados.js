@@ -1,9 +1,9 @@
 // Camada de dados: toda leitura e gravação no Firestore passa por aqui.
 // Cada alteração de solicitação é gravada numa transação junto com o seu evento de histórico,
 // com controle de versão (campo `versao`) para não sobrescrever a edição de outra pessoa.
-import { fb } from './firebase.js?v=20261218b';
-import { COL, PADROES, AVISO_SLACK_URL } from './config.js?v=20261218b';
-import { STATUS_ABERTOS } from './regras.js?v=20261218b';
+import { fb } from './firebase.js?v=20261218c';
+import { COL, PADROES, AVISO_SLACK_URL } from './config.js?v=20261218c';
+import { STATUS_ABERTOS } from './regras.js?v=20261218c';
 
 export class ConflitoError extends Error {
   constructor(atual) { super('Esta solicitação foi alterada por outra pessoa enquanto você editava.'); this.atual = atual; this.code = 'conflito'; }
@@ -133,6 +133,35 @@ export async function atualizarUsuario(uid, campos, eu) {
 export async function salvarConfig(campos, eu) {
   bloquearSeVisualizacao();
   await fb.setDoc(fb.doc(fb.db, COL.config, 'geral'), { ...campos, alteradoPor: eu.uid, alteradoEm: Date.now() }, { merge: true });
+}
+
+// ---------- Próximos repasses (Faturamento) ----------
+export function observarRepassesPrevistos(cb, erro) {
+  return fb.onSnapshot(fb.collection(fb.db, COL.repasses), snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))), erro);
+}
+// Cria (sem id) ou altera um repasse previsto, com controle de versão. Nada é apagado:
+// "remover" grava ativo = false e o registro continua no banco com quem removeu e quando.
+export async function salvarRepassePrevisto(id, versaoEsperada, campos, eu) {
+  bloquearSeVisualizacao();
+  const agora = Date.now();
+  if (!id) {
+    const ref = fb.doc(fb.collection(fb.db, COL.repasses));
+    await fb.setDoc(ref, {
+      ...campos, ativo: true, versao: 1,
+      criadoPor: eu.uid, criadoPorNome: eu.nome, criadoEm: agora,
+      atualizadoPor: eu.uid, atualizadoPorNome: eu.nome, atualizadoEm: agora,
+    });
+    return ref.id;
+  }
+  const ref = fb.doc(fb.db, COL.repasses, id);
+  await fb.runTransaction(fb.db, async tx => {
+    const snap = await tx.get(ref);
+    if (!snap.exists()) throw new Error('Repasse não encontrado.');
+    const atual = snap.data();
+    if (versaoEsperada != null && atual.versao !== versaoEsperada) throw new ConflitoError({ id, ...atual });
+    tx.update(ref, { ...campos, versao: (atual.versao || 0) + 1, atualizadoPor: eu.uid, atualizadoPorNome: eu.nome, atualizadoEm: agora });
+  });
+  return id;
 }
 
 export const abertas = lista => lista.filter(s => STATUS_ABERTOS.includes(s.status));

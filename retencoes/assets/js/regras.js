@@ -65,6 +65,8 @@ export const pode = {
   reabrir: (p, s) => p === 'admin' && ['cancelada', 'concluida'].includes(s.status),
   gerenciarUsuarios: p => p === 'admin',
   exportar: p => PERFIS_COM_LEITURA.includes(p),
+  // Próximos repasses: só o Faturamento (Samuel) cadastra e altera; os demais consultam.
+  editarRepassesPrevistos: p => p === 'faturamento',
 };
 
 export const execucaoRegistrada = s => Number(s.valorRetido) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(s.dataExecucao || '');
@@ -225,3 +227,66 @@ export function ordenar(lista, modo) {
 }
 
 export const numeroFmt = n => n ? 'RET-' + String(n).padStart(4, '0') : 'RET-····';
+
+// ---------- Próximos repasses (por franqueado) ----------
+const r2 = n => Math.round(n * 100) / 100;
+export const chaveFranqueado = t => semAcento(t).replace(/\s+/g, ' ').trim();
+
+export function validarRepassePrevisto(o) {
+  const e = {};
+  if (!o.franqueado || o.franqueado.trim().length < 3) e.franqueado = 'Informe o franqueado (mínimo 3 letras).';
+  if (!o.grandeConta || o.grandeConta.trim().length < 2) e.grandeConta = 'Informe a grande conta.';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(o.data || '')) e.data = 'Informe a data de vencimento do repasse.';
+  if (!(Number(o.valor) > 0)) e.valor = 'Informe o valor do repasse.';
+  else if (Number(o.valor) > 10000000) e.valor = 'Valor acima do limite.';
+  return e;
+}
+
+// Agrupa por franqueado os repasses previstos e as solicitações abertas do quadro e distribui
+// cada repasse, em ordem de vencimento, sobre as solicitações abertas (da mais antiga para a mais nova).
+// Mostra o que cada repasse consegue cobrir, o que sobra e o que falta.
+export function coberturaRepasses(repasses, lista, { hoje = hojeISO(), incluirVencidos = false } = {}) {
+  const grupos = new Map();
+  const grupo = nome => {
+    const k = chaveFranqueado(nome);
+    if (!grupos.has(k)) grupos.set(k, { chave: k, franqueado: String(nome || '').trim(), repasses: [], pedidos: [] });
+    return grupos.get(k);
+  };
+  for (const r of repasses) {
+    if (r.ativo === false) continue;
+    const vencido = (r.data || '') < hoje;
+    if (vencido && !incluirVencidos) continue;
+    grupo(r.franqueado).repasses.push({ ...r, vencido, cobre: [], sobra: 0 });
+  }
+  for (const s of lista) {
+    const saldo = saldoAReter(s);
+    if (STATUS_ABERTOS.includes(s.status) && saldo > 0) grupo(s.franqueado).pedidos.push({ s, saldo, falta: saldo });
+  }
+  for (const g of grupos.values()) {
+    g.repasses.sort((a, b) => (a.data || '').localeCompare(b.data || '') || (a.criadoEm || 0) - (b.criadoEm || 0));
+    g.pedidos.sort((a, b) => (prazoEfetivo(a.s) || '9999').localeCompare(prazoEfetivo(b.s) || '9999') || (a.s.numero || 0) - (b.s.numero || 0));
+    let i = 0;
+    for (const r of g.repasses) {
+      if (r.vencido) continue;
+      let disp = r2(Number(r.valor) || 0);
+      while (disp > 0.004 && i < g.pedidos.length) {
+        const p = g.pedidos[i];
+        const usa = r2(Math.min(disp, p.falta));
+        p.falta = r2(p.falta - usa); disp = r2(disp - usa);
+        r.cobre.push({ s: p.s, valor: usa, saldo: p.saldo, integral: p.falta <= 0.004 });
+        if (p.falta <= 0.004) i++;
+      }
+      r.sobra = disp;
+    }
+    const futuros = g.repasses.filter(r => !r.vencido);
+    g.totalPrevisto = r2(futuros.reduce((t, r) => t + (Number(r.valor) || 0), 0));
+    g.totalAReter = r2(g.pedidos.reduce((t, p) => t + p.saldo, 0));
+    g.falta = r2(g.pedidos.reduce((t, p) => t + p.falta, 0));
+    g.sobra = r2(futuros.reduce((t, r) => t + r.sobra, 0));
+    g.proxima = futuros.length ? futuros[0].data : '';
+    if (!g.franqueado && g.repasses[0]) g.franqueado = g.repasses[0].franqueado;
+    if (g.pedidos[0]) g.franqueado = g.pedidos[0].s.franqueado; // usa a grafia do quadro
+  }
+  return [...grupos.values()].sort((a, b) =>
+    (a.proxima ? 0 : 1) - (b.proxima ? 0 : 1) || (a.proxima || '').localeCompare(b.proxima || '') || a.franqueado.localeCompare(b.franqueado));
+}
