@@ -1,5 +1,5 @@
 // Estado compartilhado entre as telas. Tudo que vem do servidor chega por aqui.
-import { PADROES } from './config.js?v=20261218c';
+import { PADROES } from './config.js?v=20261218b';
 
 export const E = {
   eu: null,            // { uid, nome, email, perfil, ativo }
@@ -7,9 +7,7 @@ export const E = {
   mapa: new Map(),
   usuarios: [],
   config: { ...PADROES },
-  recentes: [],
-  repasses: [],        // próximos repasses por franqueado
-  repassesCarregados: false,        // histórico global recente
+  recentes: [],        // histórico global recente
   vista: 'quadro',
   filtros: { busca: '', status: [], de: '', ate: '', responsavel: '', cidade: '', tipo: '', valorMin: '', valorMax: '', atrasadas: false, paradas: false, canceladas: false, ordem: 'recentes' },
   kpiFiltro: null,

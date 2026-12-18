@@ -1,18 +1,17 @@
 // Ponto de entrada: login, perfil, assinaturas em tempo real, cabeçalho, indicadores, abas e atalhos.
-import { iniciarFirebase } from './firebase.js?v=20261218c';
-import { APP_VERSAO } from './config.js?v=20261218c';
-import * as D from './dados.js?v=20261218c';
-import { E, aoMudar, mudou } from './estado.js?v=20261218c';
-import { indicadores, perfilNome, numeroFmt, statusInfo, pode, STATUS_ABERTOS } from './regras.js?v=20261218c';
-import { $, $$, esc, brl, inteiro, icone, iniciais, toast, mensagemErro, relativo, dataHora, confirmar } from './util.js?v=20261218c';
-import { sincronia } from './acoes.js?v=20261218c';
-import * as Q from './quadro.js?v=20261218c';
-import { iniciarFormulario, abrirFormulario, abrirExecucao } from './formulario.js?v=20261218c';
-import { iniciarDetalhe, abrirDetalhe, fecharDetalhe, atualizarDetalhe, detalheAberto } from './detalhe.js?v=20261218c';
-import * as R from './relatorios.js?v=20261218c';
-import * as U from './usuarios.js?v=20261218c';
-import * as RP from './repasses.js?v=20261218c';
-import { baixarPlanilha, linhasSolicitacoes } from './exportar.js?v=20261218c';
+import { iniciarFirebase } from './firebase.js?v=20261218b';
+import { APP_VERSAO } from './config.js?v=20261218b';
+import * as D from './dados.js?v=20261218b';
+import { E, aoMudar, mudou } from './estado.js?v=20261218b';
+import { indicadores, perfilNome, numeroFmt, statusInfo, pode, STATUS_ABERTOS } from './regras.js?v=20261218b';
+import { $, $$, esc, brl, inteiro, icone, iniciais, toast, mensagemErro, relativo, dataHora, confirmar } from './util.js?v=20261218b';
+import { sincronia } from './acoes.js?v=20261218b';
+import * as Q from './quadro.js?v=20261218b';
+import { iniciarFormulario, abrirFormulario, abrirExecucao } from './formulario.js?v=20261218b';
+import { iniciarDetalhe, abrirDetalhe, fecharDetalhe, atualizarDetalhe, detalheAberto } from './detalhe.js?v=20261218b';
+import * as R from './relatorios.js?v=20261218b';
+import * as U from './usuarios.js?v=20261218b';
+import { baixarPlanilha, linhasSolicitacoes } from './exportar.js?v=20261218b';
 
 const telas = ['telaCarregando', 'telaErro', 'telaLogin', 'telaPendente', 'app'];
 const mostrar = id => telas.forEach(t => { $('#' + t).hidden = t !== id; });
@@ -58,7 +57,7 @@ let assinaturas = [], appIniciado = false, primeiraCarga = true, online = naviga
   });
 })();
 
-function pararDados() { assinaturas.forEach(f => f()); assinaturas = []; primeiraCarga = true; E.carregado = false; E.repassesCarregados = false; }
+function pararDados() { assinaturas.forEach(f => f()); assinaturas = []; primeiraCarga = true; E.carregado = false; }
 function pararTudo() { pararDados(); if (pararCadastro) { pararCadastro(); pararCadastro = null; } fecharDetalhe(); }
 
 // ================= Login =================
@@ -97,7 +96,6 @@ function assinarDados() {
   }, erroLeitura));
   assinaturas.push(D.observarUsuarios(us => { E.usuarios = us; mudou({ usuarios: true }); }, erroLeitura));
   assinaturas.push(D.observarConfig(cfg => { E.config = cfg; mudou({ config: true }); }));
-  assinaturas.push(D.observarRepassesPrevistos(rs => { E.repasses = rs; E.repassesCarregados = true; mudou({ repasses: true }); }, erroLeitura));
   assinaturas.push(D.observarHistoricoRecente(h => { E.recentes = h; mudou({ recentes: true }); }, erroLeitura));
 }
 function erroLeitura(e) {
@@ -111,7 +109,7 @@ function iniciarApp() {
   $('#versaoTxt').textContent = `v${APP_VERSAO}`;
   $('#icNova').innerHTML = icone('plus'); $('#sinoIc').innerHTML = icone('sino');
   $('#icAtalhos').innerHTML = icone('teclado'); $('#icSair').innerHTML = icone('sair');
-  iniciarFormulario(); iniciarDetalhe(); R.iniciarRelatorios(); U.iniciarUsuarios(); RP.iniciarRepasses();
+  iniciarFormulario(); iniciarDetalhe(); R.iniciarRelatorios(); U.iniciarUsuarios();
   Q.iniciarQuadro({ abrirDetalhe, abrirExecucao });
 
   $('#novaBtn').onclick = () => abrirFormulario();
@@ -146,7 +144,6 @@ function iniciarApp() {
     if (o.sync) { renderSync(); return; }
     renderKpis(); renderSync(); renderSino();
     if (E.vista === 'quadro') Q.render();
-    if (E.vista === 'repasses') RP.render();
     if (E.vista === 'indicadores') R.render();
     if (E.vista === 'atividade') renderFeed();
     if (E.vista === 'usuarios') U.render();
@@ -188,7 +185,7 @@ function irPara(v) {
   if (v === 'usuarios' && E.eu.perfil !== 'admin') return;
   E.vista = v;
   $$('#abas [role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
-  ['quadro', 'repasses', 'indicadores', 'atividade', 'usuarios'].forEach(k => { $('#v' + k[0].toUpperCase() + k.slice(1)).hidden = k !== v; });
+  ['quadro', 'indicadores', 'atividade', 'usuarios'].forEach(k => { $('#v' + k[0].toUpperCase() + k.slice(1)).hidden = k !== v; });
   mudou({});
 }
 
@@ -296,7 +293,7 @@ function atalhos(e) {
   else if (e.key === '/') { e.preventDefault(); irPara('quadro'); $('#fBusca').focus(); }
   else if (e.key === 'f' || e.key === 'F') { irPara('quadro'); Q.alternarFiltros(); }
   else if (e.key === '?') $('#dlgAtalhos').showModal();
-  else if (['1', '2', '3', '4', '5'].includes(e.key)) irPara(['quadro', 'repasses', 'indicadores', 'atividade', 'usuarios'][+e.key - 1]);
+  else if (['1', '2', '3', '4'].includes(e.key)) irPara(['quadro', 'indicadores', 'atividade', 'usuarios'][+e.key - 1]);
 }
 
 // ================= Dicas (tooltips) =================

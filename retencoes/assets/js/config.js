@@ -20,7 +20,6 @@ export const COL = {
   historico: 'retencoesHistorico',
   usuarios: 'retencoesUsuarios',
   config: 'retencoesConfig',
-  repasses: 'retencoesRepassesPrevistos', // próximos repasses por franqueado (Faturamento)
 };
 
 // Valores padrão; o administrador pode alterar dias de alerta em Usuários → Configurações.
@@ -34,4 +33,4 @@ export const PADROES = {
 // Vazio = aviso desligado.
 export const AVISO_SLACK_URL = 'https://script.google.com/macros/s/AKfycbxw4zF1E53INUO1710JIRnC454VxmGWlTHf-H_N4ObXDRNXqaZ3YJU5NNtcVHc2XNxR/exec';
 
-export const APP_VERSAO = '2.4.0';
+export const APP_VERSAO = '2.3.0';
