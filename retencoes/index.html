@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/app.css?v=20261221c">
+<link rel="stylesheet" href="assets/css/app.css?v=20261221d">
 </head>
 <body>
 
@@ -149,9 +149,22 @@
     <div class="rp-resumo" id="rpResumo"></div>
     <div class="barra">
       <label class="busca"><span data-ic="busca"></span><input type="search" id="rpBusca" placeholder="Buscar franqueado ou unidade" aria-label="Buscar franqueado"></label>
+      <label class="campo campo-linha"><span>Franqueado</span><select id="rpFranq"><option value="">Todos</option></select></label>
       <label class="tog"><input type="checkbox" id="rpSoRet" checked><span>Só com retenção aberta</span></label>
-      <span class="mudo rp-dica">Clique numa linha para ver os repasses um a um e em que data o saldo fica coberto.</span>
     </div>
+    <div class="barra rp-barra2">
+      <label class="campo campo-linha"><span>Vencimento de</span><input type="date" id="rpDe"></label>
+      <label class="campo campo-linha"><span>até</span><input type="date" id="rpAte"></label>
+      <div class="atalhos-periodo">
+        <button class="chip" data-rp="hoje">Hoje</button>
+        <button class="chip" data-rp="7">Próximos 7 dias</button>
+        <button class="chip" data-rp="15">Próximos 15 dias</button>
+        <button class="chip" data-rp="mes">Este mês</button>
+        <button class="chip" data-rp="tudo">Tudo</button>
+      </div>
+      <button class="btn btn-peq" id="rpLimpar">Limpar filtros</button>
+    </div>
+    <p class="mudo rp-dica">Clique numa linha para ver os repasses um a um e em que data o saldo fica coberto.</p>
     <div id="rpCorpo"></div>
   </section>
 
@@ -318,7 +331,7 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
-<script type="module" src="assets/js/app.js?v=20261221c"></script>
+<script type="module" src="assets/js/app.js?v=20261221d"></script>
 <noscript><p style="color:#fff;padding:24px">Ative o JavaScript para usar o sistema.</p></noscript>
 </body>
 </html>
