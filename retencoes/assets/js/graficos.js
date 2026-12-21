@@ -1,5 +1,5 @@
 // Gráficos em SVG puro (sem biblioteca externa), discretos e com dica ao passar o mouse.
-import { esc, brl, brlCurto, inteiro } from './util.js?v=20261221a';
+import { esc, brl, brlCurto, inteiro } from './util.js?v=20261221b';
 
 const SOL = 'var(--serie-sol)', RET = 'var(--serie-ret)';
 

@@ -1,10 +1,11 @@
 // Painel lateral de detalhe: dados, valores, ações permitidas ao perfil e linha do tempo.
-import { E } from './estado.js?v=20261221a';
-import { observarHistoricoDe } from './dados.js?v=20261221a';
-import { STATUS, statusInfo, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, atrasada, prazoEfetivo, repasseInsuficiente, semMovimentacao, diasParada, pode, podeMover, execucaoRegistrada, perfilNome } from './regras.js?v=20261221a';
-import { $, esc, brl, dataBR, dataHora, icone, toast, copiarTexto, mensagemErro } from './util.js?v=20261221a';
-import { moverPara, cancelar, reabrir, observar, registrarBaixa } from './acoes.js?v=20261221a';
-import { abrirFormulario, abrirExecucao, abrirRepasse } from './formulario.js?v=20261221a';
+import { E } from './estado.js?v=20261221b';
+import { observarHistoricoDe } from './dados.js?v=20261221b';
+import { STATUS, statusInfo, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, atrasada, prazoEfetivo, repasseInsuficiente, semMovimentacao, diasParada, pode, podeMover, execucaoRegistrada, perfilNome } from './regras.js?v=20261221b';
+import { $, esc, brl, dataBR, dataHora, icone, toast, copiarTexto, mensagemErro } from './util.js?v=20261221b';
+import { moverPara, cancelar, reabrir, observar, registrarBaixa } from './acoes.js?v=20261221b';
+import { abrirFormulario, abrirExecucao, abrirRepasse } from './formulario.js?v=20261221b';
+import { repassesDe } from './repasses.js?v=20261221b';
 
 let atualId = null, pararHist = null, historico = [], focoAnterior = null;
 
@@ -97,6 +98,7 @@ function render() {
     </div>
     <div class="d-acoes nao-imprimir">${acoes.join('')}</div>
     ${mover}
+    ${secaoRepasses(s)}
     <section class="d-sec"><h3>Repasse previsto (Faturamento)</h3>${s.repasseData ? `<dl class="d-grade">
       ${campo('Grande conta / cliente', esc(s.repasseCliente))}${campo('Período do repasse', esc(s.repassePeriodo))}
       ${campo('Data prevista de pagamento', dataBR(s.repasseData))}${campo('Valor disponível', s.repasseValor ? brl(s.repasseValor) : '')}
@@ -189,4 +191,26 @@ function resumo(s) {
     s.ticket ? `Ticket: ${s.ticket}` : '',
     `Link: ${location.origin}${location.pathname}#${s.id}`,
   ].filter(Boolean).join('\n');
+}
+
+// Próximos repasses do franqueado, lidos da planilha BASE-REPASSES (vencimento de hoje em diante).
+function secaoRepasses(s) {
+  const R = E.repasses;
+  if (R.estado === 'off') return '';
+  let corpo;
+  if (R.estado === 'erro' && !R.lista.length) corpo = '<p class="mudo" style="margin:0;font-size:13px">Não foi possível ler a planilha de repasses agora.</p>';
+  else if (R.estado === 'carregando' && !R.lista.length) corpo = '<p class="mudo" style="margin:0;font-size:13px">Buscando…</p>';
+  else {
+    const l = repassesDe(s);
+    if (!l.length) corpo = '<p class="mudo" style="margin:0;font-size:13px">Nenhum repasse com vencimento de hoje em diante na planilha do Faturamento.</p>';
+    else {
+      const nomes = new Set(l.map(r => r.franqueado));
+      const tot = l.reduce((a, r) => a + (Number(r.valor) || 0), 0);
+      corpo = `<div class="tabela-wrap"><table class="t t-rep"><thead><tr><th>Vencimento</th><th>Cliente</th><th>Período</th>${nomes.size > 1 ? '<th>Franqueado</th>' : ''}<th class="n">Valor</th></tr></thead><tbody>
+        ${l.map(r => `<tr><td>${dataBR(r.vencimento)}</td><td>${esc(r.cliente)}</td><td>${esc(r.periodo)}</td>${nomes.size > 1 ? `<td>${esc(r.franqueado)}</td>` : ''}<td class="n">${r.valor != null ? brl(r.valor) : '—'}</td></tr>`).join('')}
+        <tr class="tot"><td colspan="${nomes.size > 1 ? 4 : 3}">Total a receber</td><td class="n">${brl(tot)}</td></tr></tbody></table></div>
+        ${nomes.size === 1 ? `<p class="mudo" style="margin:6px 0 0;font-size:12px">Na planilha: ${esc([...nomes][0])}</p>` : ''}`;
+    }
+  }
+  return `<section class="d-sec"><h3>Próximos repasses (planilha do Faturamento)</h3>${corpo}</section>`;
 }

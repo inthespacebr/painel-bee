@@ -33,4 +33,9 @@ export const PADROES = {
 // Vazio = aviso desligado.
 export const AVISO_SLACK_URL = 'https://script.google.com/macros/s/AKfycbxw4zF1E53INUO1710JIRnC454VxmGWlTHf-H_N4ObXDRNXqaZ3YJU5NNtcVHc2XNxR/exec';
 
-export const APP_VERSAO = '2.5.0';
+// Endereço do script do Google que lê a planilha BASE-REPASSES (Faturamento) e devolve os
+// repasses com vencimento de hoje em diante. Só responde a quem está logado no quadro.
+// Vazio = linha "Próximo repasse" desligada nos cartões.
+export const REPASSES_URL = 'https://script.google.com/macros/s/AKfycbzFCxZd1csMJ9ch4OQFWpUcnzDou5k7XJwsP5LaewCV_phyq_0XMx5Ex2E9XrG1BEgp/exec';
+
+export const APP_VERSAO = '2.6.0';

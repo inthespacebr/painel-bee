@@ -1,8 +1,9 @@
 // Quadro Kanban: colunas, cartões, filtros, ordenação e arrastar-e-soltar.
-import { E, mudou } from './estado.js?v=20261221a';
-import { STATUS, statusInfo, filtrar, ordenar, atrasada, prazoEfetivo, repasseInsuficiente, semMovimentacao, diasParada, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, podeMover, TIPOS_DEBITO, hojeISO } from './regras.js?v=20261221a';
-import { $, $$, esc, brl, dataBR, icone, iniciais, lerValor, relativo, toast } from './util.js?v=20261221a';
-import { moverPara } from './acoes.js?v=20261221a';
+import { E, mudou } from './estado.js?v=20261221b';
+import { STATUS, statusInfo, filtrar, ordenar, atrasada, prazoEfetivo, repasseInsuficiente, semMovimentacao, diasParada, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, podeMover, TIPOS_DEBITO, hojeISO } from './regras.js?v=20261221b';
+import { $, $$, esc, brl, dataBR, icone, iniciais, lerValor, relativo, toast } from './util.js?v=20261221b';
+import { moverPara } from './acoes.js?v=20261221b';
+import { repassesDe } from './repasses.js?v=20261221b';
 
 let abrirDetalhe = () => {}, abrirExecucao = () => {};
 let arrastandoId = null;
@@ -150,8 +151,27 @@ function cartao(s) {
     <div class="c-uni"><span>${esc(s.unidade)}</span>${s.cidadeUf ? `<span>${esc(s.cidadeUf)}</span>` : ''}</div>
     <div class="c-valor"><b>${brl(s.valor)}</b>${retido ? `<small data-tip="Valor efetivamente retido">retido ${brl(retido)}</small>` : ''}</div>
     <div class="c-tags">${tags.join('')}</div>
+    ${linhaRepasse(s)}
     <div class="c-rod"><span class="resp" data-tip="Responsável pela solicitação"><span class="mini-av">${esc(iniciais(s.responsavelNome))}</span>${esc(s.responsavelNome || '—')}</span><span data-tip="${esc((s.ultimaAcao || '') + ' — ' + (s.atualizadoPorNome || ''))}">${esc(relativo(s.atualizadoEm))}</span></div>
   </article>`;
+}
+
+// Linha "Próximo repasse" do cartão (planilha BASE-REPASSES), só nos pedidos abertos.
+function linhaRepasse(s) {
+  if (!['entrada', 'analise', 'execucao'].includes(s.status)) return '';
+  const R = E.repasses;
+  if (R.estado === 'off') return '';
+  if (R.estado === 'carregando' && !R.lista.length) return `<div class="c-rep c-rep-vazio">${icone('calendario')}Buscando próximo repasse…</div>`;
+  if (R.estado === 'erro' && !R.lista.length) return `<div class="c-rep c-rep-vazio" data-tip="Não foi possível ler a planilha de repasses agora">${icone('calendario')}Próximo repasse indisponível</div>`;
+  const l = repassesDe(s);
+  if (!l.length) return `<div class="c-rep c-rep-vazio" data-tip="Nenhum repasse com vencimento de hoje em diante na planilha do Faturamento">${icone('calendario')}Sem repasse futuro na planilha</div>`;
+  const data = l[0].vencimento;
+  const doDia = l.filter(r => r.vencimento === data);
+  const outros = l.length - doDia.length;
+  const tip = doDia.map(r => `${r.cliente}: período ${r.periodo}`).join(' · ') + (outros ? ` · mais ${outros} repasse(s) até ${dataBR(l[l.length - 1].vencimento)}` : '') + ` · planilha: ${l[0].franqueado}`;
+  return `<div class="c-rep" data-tip="${esc(tip)}"><span class="c-rep-rot">${icone('calendario')}Próximo repasse · ${dataBR(data)}</span>
+    ${doDia.slice(0, 4).map(r => `<span class="c-rep-lin"><b>${esc(r.cliente)}</b><span>${esc(r.periodo)}</span><span class="c-rep-val">${r.valor != null ? brl(r.valor) : '—'}</span></span>`).join('')}
+    ${doDia.length > 4 ? `<span class="c-rep-per">+${doDia.length - 4} no mesmo dia</span>` : ''}${outros ? `<span class="c-rep-per">+${outros} depois desta data</span>` : ''}</div>`;
 }
 
 export const marcarDestaque = id => destacar.add(id);

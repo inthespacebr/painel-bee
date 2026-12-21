@@ -1,6 +1,6 @@
 // Inicialização do Firebase (Auth + Firestore) carregando o SDK modular do CDN oficial.
 // Carregamento dinâmico: se o CDN falhar, a tela mostra um erro compreensível em vez de quebrar.
-import { FIREBASE_CONFIG, FIREBASE_SDK } from './config.js?v=20261221a';
+import { FIREBASE_CONFIG, FIREBASE_SDK } from './config.js?v=20261221b';
 
 export let fb = null; // { app, auth, db, ...funções do SDK }
 

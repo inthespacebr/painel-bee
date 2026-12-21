@@ -1,9 +1,9 @@
 // Camada de dados: toda leitura e gravação no Firestore passa por aqui.
 // Cada alteração de solicitação é gravada numa transação junto com o seu evento de histórico,
 // com controle de versão (campo `versao`) para não sobrescrever a edição de outra pessoa.
-import { fb } from './firebase.js?v=20261221a';
-import { COL, PADROES, AVISO_SLACK_URL } from './config.js?v=20261221a';
-import { STATUS_ABERTOS } from './regras.js?v=20261221a';
+import { fb } from './firebase.js?v=20261221b';
+import { COL, PADROES, AVISO_SLACK_URL } from './config.js?v=20261221b';
+import { STATUS_ABERTOS } from './regras.js?v=20261221b';
 
 export class ConflitoError extends Error {
   constructor(atual) { super('Esta solicitação foi alterada por outra pessoa enquanto você editava.'); this.atual = atual; this.code = 'conflito'; }
@@ -61,12 +61,6 @@ export function observarConfig(cb) {
   return fb.onSnapshot(fb.doc(fb.db, COL.config, 'geral'),
     s => cb({ ...PADROES, ...(s.exists() ? s.data() : {}) }),
     () => cb({ ...PADROES }));
-}
-
-// Faixa PRÓXIMO REPASSE: documento único em retencoesConfig/proximoRepasse.
-export function observarProximoRepasse(cb, erro) {
-  return fb.onSnapshot(fb.doc(fb.db, COL.config, 'proximoRepasse'),
-    s => cb(s.exists() ? (s.data().itens || []) : []), erro);
 }
 
 // ---------- Gravações ----------
@@ -139,14 +133,6 @@ export async function atualizarUsuario(uid, campos, eu) {
 export async function salvarConfig(campos, eu) {
   bloquearSeVisualizacao();
   await fb.setDoc(fb.doc(fb.db, COL.config, 'geral'), { ...campos, alteradoPor: eu.uid, alteradoEm: Date.now() }, { merge: true });
-}
-
-export async function salvarProximoRepasse(itens, eu) {
-  bloquearSeVisualizacao();
-  await fb.setDoc(fb.doc(fb.db, COL.config, 'proximoRepasse'), {
-    itens: itens.map(i => ({ grandeConta: i.grandeConta, data: i.data, valor: i.valor })),
-    alteradoPor: eu.uid, alteradoPorNome: eu.nome, alteradoEm: Date.now(),
-  });
 }
 
 export const abertas = lista => lista.filter(s => STATUS_ABERTOS.includes(s.status));

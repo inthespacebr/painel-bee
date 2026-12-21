@@ -1,7 +1,7 @@
 // Exportação para Excel (.xlsx via SheetJS, carregado só quando usado). Se a biblioteca
 // não carregar, gera um .csv com separador ";" e BOM, que o Excel em português abre direto.
-import { statusInfo, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, atrasada } from './regras.js?v=20261221a';
-import { dataBR, dataHora } from './util.js?v=20261221a';
+import { statusInfo, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, atrasada } from './regras.js?v=20261221b';
+import { dataBR, dataHora } from './util.js?v=20261221b';
 
 const SHEETJS = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs';
 
