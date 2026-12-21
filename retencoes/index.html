@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/app.css?v=20261221b">
+<link rel="stylesheet" href="assets/css/app.css?v=20261221c">
 </head>
 <body>
 
@@ -104,6 +104,7 @@
 
   <nav class="abas" role="tablist" id="abas">
     <button role="tab" data-v="quadro" aria-selected="true"><span data-ic="quadro"></span>Quadro</button>
+    <button role="tab" data-v="repasses" aria-selected="false"><span data-ic="dinheiro"></span>Repasses</button>
     <button role="tab" data-v="indicadores" aria-selected="false"><span data-ic="grafico"></span>Relatórios</button>
     <button role="tab" data-v="atividade" aria-selected="false"><span data-ic="atividade"></span>Atividade</button>
     <button role="tab" data-v="usuarios" aria-selected="false" id="abaUsuarios" hidden><span data-ic="usuarios"></span>Usuários</button>
@@ -141,6 +142,17 @@
     </div>
     <p class="resumo-filtro" id="resumoFiltro" aria-live="polite"></p>
     <div class="quadro" id="quadro"></div>
+  </section>
+
+  <!-- ---------- REPASSES ---------- -->
+  <section class="vista" id="vRepasses" hidden>
+    <div class="rp-resumo" id="rpResumo"></div>
+    <div class="barra">
+      <label class="busca"><span data-ic="busca"></span><input type="search" id="rpBusca" placeholder="Buscar franqueado ou unidade" aria-label="Buscar franqueado"></label>
+      <label class="tog"><input type="checkbox" id="rpSoRet" checked><span>Só com retenção aberta</span></label>
+      <span class="mudo rp-dica">Clique numa linha para ver os repasses um a um e em que data o saldo fica coberto.</span>
+    </div>
+    <div id="rpCorpo"></div>
   </section>
 
   <!-- ---------- RELATÓRIOS ---------- -->
@@ -306,7 +318,7 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
-<script type="module" src="assets/js/app.js?v=20261221b"></script>
+<script type="module" src="assets/js/app.js?v=20261221c"></script>
 <noscript><p style="color:#fff;padding:24px">Ative o JavaScript para usar o sistema.</p></noscript>
 </body>
 </html>
