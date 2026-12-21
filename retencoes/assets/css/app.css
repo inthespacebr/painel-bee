@@ -231,7 +231,9 @@ button.kpi:hover { border-color: var(--linha-forte); transform: translateY(-1px)
 table.t-rep td.n, table.t-rep th.n { text-align: right; white-space: nowrap; font-family: var(--mono); }
 .rp-resumo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
 .rp-resumo .rp-atual { grid-column: 1 / -1; margin: 0; font-size: 12px; }
-.rp-dica { font-size: 12px; }
+.rp-dica { font-size: 12px; margin: 8px 0 0; }
+.rp-barra2 { margin-top: 8px; }
+#rpFranq { width: 300px; height: 38px; border-radius: var(--raio-p); border: 1px solid var(--linha-forte); background: var(--preto2); padding: 0 10px; }
 #rpCorpo { margin-top: 12px; }
 .rp-tab .rp-lin { cursor: pointer; }
 .rp-nome { display: inline-flex; align-items: center; gap: 6px; }
