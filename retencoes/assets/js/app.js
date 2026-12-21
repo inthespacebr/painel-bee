@@ -1,17 +1,18 @@
 // Ponto de entrada: login, perfil, assinaturas em tempo real, cabeçalho, indicadores, abas e atalhos.
-import { iniciarFirebase } from './firebase.js?v=20261218b';
-import { APP_VERSAO } from './config.js?v=20261218b';
-import * as D from './dados.js?v=20261218b';
-import { E, aoMudar, mudou } from './estado.js?v=20261218b';
-import { indicadores, perfilNome, numeroFmt, statusInfo, pode, STATUS_ABERTOS } from './regras.js?v=20261218b';
-import { $, $$, esc, brl, inteiro, icone, iniciais, toast, mensagemErro, relativo, dataHora, confirmar } from './util.js?v=20261218b';
-import { sincronia } from './acoes.js?v=20261218b';
-import * as Q from './quadro.js?v=20261218b';
-import { iniciarFormulario, abrirFormulario, abrirExecucao } from './formulario.js?v=20261218b';
-import { iniciarDetalhe, abrirDetalhe, fecharDetalhe, atualizarDetalhe, detalheAberto } from './detalhe.js?v=20261218b';
-import * as R from './relatorios.js?v=20261218b';
-import * as U from './usuarios.js?v=20261218b';
-import { baixarPlanilha, linhasSolicitacoes } from './exportar.js?v=20261218b';
+import { iniciarFirebase } from './firebase.js?v=20261221a';
+import { APP_VERSAO } from './config.js?v=20261221a';
+import * as D from './dados.js?v=20261221a';
+import { E, aoMudar, mudou } from './estado.js?v=20261221a';
+import { indicadores, perfilNome, numeroFmt, statusInfo, pode, STATUS_ABERTOS } from './regras.js?v=20261221a';
+import { $, $$, esc, brl, inteiro, icone, iniciais, toast, mensagemErro, relativo, dataHora, confirmar } from './util.js?v=20261221a';
+import { sincronia } from './acoes.js?v=20261221a';
+import * as Q from './quadro.js?v=20261221a';
+import { iniciarFormulario, abrirFormulario, abrirExecucao } from './formulario.js?v=20261221a';
+import { iniciarDetalhe, abrirDetalhe, fecharDetalhe, atualizarDetalhe, detalheAberto } from './detalhe.js?v=20261221a';
+import * as R from './relatorios.js?v=20261221a';
+import * as U from './usuarios.js?v=20261221a';
+import { baixarPlanilha, linhasSolicitacoes } from './exportar.js?v=20261221a';
+import { iniciarProximo, renderProximo } from './proximo.js?v=20261221a';
 
 const telas = ['telaCarregando', 'telaErro', 'telaLogin', 'telaPendente', 'app'];
 const mostrar = id => telas.forEach(t => { $('#' + t).hidden = t !== id; });
@@ -96,6 +97,9 @@ function assinarDados() {
   }, erroLeitura));
   assinaturas.push(D.observarUsuarios(us => { E.usuarios = us; mudou({ usuarios: true }); }, erroLeitura));
   assinaturas.push(D.observarConfig(cfg => { E.config = cfg; mudou({ config: true }); }));
+  assinaturas.push(D.observarProximoRepasse(
+    itens => { E.proximo = { itens, erro: false }; mudou({ proximo: true }); },
+    e => { console.warn('Próximo repasse indisponível:', e); E.proximo = { itens: [], erro: true }; mudou({ proximo: true }); }));
   assinaturas.push(D.observarHistoricoRecente(h => { E.recentes = h; mudou({ recentes: true }); }, erroLeitura));
 }
 function erroLeitura(e) {
@@ -109,7 +113,7 @@ function iniciarApp() {
   $('#versaoTxt').textContent = `v${APP_VERSAO}`;
   $('#icNova').innerHTML = icone('plus'); $('#sinoIc').innerHTML = icone('sino');
   $('#icAtalhos').innerHTML = icone('teclado'); $('#icSair').innerHTML = icone('sair');
-  iniciarFormulario(); iniciarDetalhe(); R.iniciarRelatorios(); U.iniciarUsuarios();
+  iniciarFormulario(); iniciarDetalhe(); iniciarProximo(); R.iniciarRelatorios(); U.iniciarUsuarios();
   Q.iniciarQuadro({ abrirDetalhe, abrirExecucao });
 
   $('#novaBtn').onclick = () => abrirFormulario();
@@ -142,7 +146,7 @@ function iniciarApp() {
 
   aoMudar(o => {
     if (o.sync) { renderSync(); return; }
-    renderKpis(); renderSync(); renderSino();
+    renderKpis(); renderProximo(); renderSync(); renderSino();
     if (E.vista === 'quadro') Q.render();
     if (E.vista === 'indicadores') R.render();
     if (E.vista === 'atividade') renderFeed();

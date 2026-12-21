@@ -33,4 +33,4 @@ export const PADROES = {
 // Vazio = aviso desligado.
 export const AVISO_SLACK_URL = 'https://script.google.com/macros/s/AKfycbxw4zF1E53INUO1710JIRnC454VxmGWlTHf-H_N4ObXDRNXqaZ3YJU5NNtcVHc2XNxR/exec';
 
-export const APP_VERSAO = '2.3.0';
+export const APP_VERSAO = '2.5.0';

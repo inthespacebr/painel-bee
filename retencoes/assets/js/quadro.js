@@ -1,8 +1,8 @@
 // Quadro Kanban: colunas, cartões, filtros, ordenação e arrastar-e-soltar.
-import { E, mudou } from './estado.js?v=20261218b';
-import { STATUS, statusInfo, filtrar, ordenar, atrasada, prazoEfetivo, repasseInsuficiente, semMovimentacao, diasParada, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, podeMover, TIPOS_DEBITO, hojeISO } from './regras.js?v=20261218b';
-import { $, $$, esc, brl, dataBR, icone, iniciais, lerValor, relativo, toast } from './util.js?v=20261218b';
-import { moverPara } from './acoes.js?v=20261218b';
+import { E, mudou } from './estado.js?v=20261221a';
+import { STATUS, statusInfo, filtrar, ordenar, atrasada, prazoEfetivo, repasseInsuficiente, semMovimentacao, diasParada, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, podeMover, TIPOS_DEBITO, hojeISO } from './regras.js?v=20261221a';
+import { $, $$, esc, brl, dataBR, icone, iniciais, lerValor, relativo, toast } from './util.js?v=20261221a';
+import { moverPara } from './acoes.js?v=20261221a';
 
 let abrirDetalhe = () => {}, abrirExecucao = () => {};
 let arrastandoId = null;

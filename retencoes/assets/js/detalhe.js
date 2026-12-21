@@ -1,10 +1,10 @@
 // Painel lateral de detalhe: dados, valores, ações permitidas ao perfil e linha do tempo.
-import { E } from './estado.js?v=20261218b';
-import { observarHistoricoDe } from './dados.js?v=20261218b';
-import { STATUS, statusInfo, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, atrasada, prazoEfetivo, repasseInsuficiente, semMovimentacao, diasParada, pode, podeMover, execucaoRegistrada, perfilNome } from './regras.js?v=20261218b';
-import { $, esc, brl, dataBR, dataHora, icone, toast, copiarTexto, mensagemErro } from './util.js?v=20261218b';
-import { moverPara, cancelar, reabrir, observar, registrarBaixa } from './acoes.js?v=20261218b';
-import { abrirFormulario, abrirExecucao, abrirRepasse } from './formulario.js?v=20261218b';
+import { E } from './estado.js?v=20261221a';
+import { observarHistoricoDe } from './dados.js?v=20261221a';
+import { STATUS, statusInfo, tipoNome, prioridadeInfo, numeroFmt, saldoAReter, atrasada, prazoEfetivo, repasseInsuficiente, semMovimentacao, diasParada, pode, podeMover, execucaoRegistrada, perfilNome } from './regras.js?v=20261221a';
+import { $, esc, brl, dataBR, dataHora, icone, toast, copiarTexto, mensagemErro } from './util.js?v=20261221a';
+import { moverPara, cancelar, reabrir, observar, registrarBaixa } from './acoes.js?v=20261221a';
+import { abrirFormulario, abrirExecucao, abrirRepasse } from './formulario.js?v=20261221a';
 
 let atualId = null, pararHist = null, historico = [], focoAnterior = null;
 

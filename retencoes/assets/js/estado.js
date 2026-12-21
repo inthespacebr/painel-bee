@@ -1,5 +1,5 @@
 // Estado compartilhado entre as telas. Tudo que vem do servidor chega por aqui.
-import { PADROES } from './config.js?v=20261218b';
+import { PADROES } from './config.js?v=20261221a';
 
 export const E = {
   eu: null,            // { uid, nome, email, perfil, ativo }
@@ -13,6 +13,7 @@ export const E = {
   kpiFiltro: null,
   novidades: [],
   carregado: false,
+  proximo: { itens: [], erro: false }, // faixa PRÓXIMO REPASSE (preenchida pelo Faturamento)
 };
 
 const ouvintes = new Set();
