@@ -1,9 +1,9 @@
 // Ações de negócio disparadas pela interface (quadro e painel de detalhe).
 // Cada ação confere a permissão, pede confirmação quando é importante e grava com histórico.
-import { E, mudou } from './estado.js?v=20261221b';
-import { alterarSolicitacao, ConflitoError } from './dados.js?v=20261221b';
-import { statusInfo, bloqueioMovimento, execucaoRegistrada, pode, numeroFmt, saldoAReter } from './regras.js?v=20261221b';
-import { toast, confirmar, mensagemErro, brl, esc } from './util.js?v=20261221b';
+import { E, mudou } from './estado.js?v=20261221c';
+import { alterarSolicitacao, ConflitoError } from './dados.js?v=20261221c';
+import { statusInfo, bloqueioMovimento, execucaoRegistrada, pode, numeroFmt, saldoAReter } from './regras.js?v=20261221c';
+import { toast, confirmar, mensagemErro, brl, esc } from './util.js?v=20261221c';
 
 export const sincronia = { pendentes: 0 };
 

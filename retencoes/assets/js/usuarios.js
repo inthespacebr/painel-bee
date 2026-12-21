@@ -1,8 +1,8 @@
 // Aba Usuários (só administradores): liberar acesso, definir perfil, desativar; configurações gerais.
-import { E } from './estado.js?v=20261221b';
-import { atualizarUsuario, salvarConfig } from './dados.js?v=20261221b';
-import { PERFIS, perfilNome } from './regras.js?v=20261221b';
-import { $, esc, dataHora, toast, mensagemErro, confirmar } from './util.js?v=20261221b';
+import { E } from './estado.js?v=20261221c';
+import { atualizarUsuario, salvarConfig } from './dados.js?v=20261221c';
+import { PERFIS, perfilNome } from './regras.js?v=20261221c';
+import { $, esc, dataHora, toast, mensagemErro, confirmar } from './util.js?v=20261221c';
 
 export function iniciarUsuarios() {
   $('#frmConfig').addEventListener('submit', async e => {

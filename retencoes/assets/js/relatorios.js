@@ -1,9 +1,9 @@
 // Aba Relatórios: gráficos e resumo por franqueado, calculados só com os registros reais.
-import { E } from './estado.js?v=20261221b';
-import { STATUS, statusInfo, saldoAReter, hojeISO, numeroFmt } from './regras.js?v=20261221b';
-import { $, $$, esc, brl, inteiro, icone, toast, dataBR } from './util.js?v=20261221b';
-import * as G from './graficos.js?v=20261221b';
-import { baixarPlanilha, linhasSolicitacoes } from './exportar.js?v=20261221b';
+import { E } from './estado.js?v=20261221c';
+import { STATUS, statusInfo, saldoAReter, hojeISO, numeroFmt } from './regras.js?v=20261221c';
+import { $, $$, esc, brl, inteiro, icone, toast, dataBR } from './util.js?v=20261221c';
+import * as G from './graficos.js?v=20261221c';
+import { baixarPlanilha, linhasSolicitacoes } from './exportar.js?v=20261221c';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const P = { de: '', ate: '' };

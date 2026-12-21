@@ -1,5 +1,5 @@
 // Estado compartilhado entre as telas. Tudo que vem do servidor chega por aqui.
-import { PADROES } from './config.js?v=20261221b';
+import { PADROES } from './config.js?v=20261221c';
 
 export const E = {
   eu: null,            // { uid, nome, email, perfil, ativo }
