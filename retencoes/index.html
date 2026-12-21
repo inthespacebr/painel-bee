@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/app.css?v=20261221a">
+<link rel="stylesheet" href="assets/css/app.css?v=20261221b">
 </head>
 <body>
 
@@ -101,8 +101,6 @@
   </div>
 
   <section class="kpis" id="kpis" aria-label="Indicadores"></section>
-
-  <section class="proximo" id="proximo" aria-label="Próximo repasse" hidden></section>
 
   <nav class="abas" role="tablist" id="abas">
     <button role="tab" data-v="quadro" aria-selected="true"><span data-ic="quadro"></span>Quadro</button>
@@ -258,20 +256,6 @@
   </form>
 </dialog>
 
-<!-- ============ PRÓXIMO REPASSE ============ -->
-<dialog class="modal modal-g" id="dlgProximo" aria-labelledby="pxTitulo">
-  <form id="frmProximo" novalidate>
-    <header class="modal-cab"><h2 id="pxTitulo">Próximo repasse</h2><button type="button" class="btn-ic" data-fechar aria-label="Fechar"><span data-ic="x"></span></button></header>
-    <div class="modal-corpo">
-      <p class="ajuda">Informe a grande conta, a data e o valor do próximo repasse. Aparece no topo do quadro para todos.</p>
-      <div id="pxLinhas" class="px-linhas"></div>
-      <div><button type="button" class="btn btn-peq" id="pxAdd"><span data-ic="plus"></span>Adicionar repasse</button></div>
-      <p class="erro-form" id="pxErro" role="alert"></p>
-    </div>
-    <footer class="modal-rod"><span class="mudo">Ctrl+Enter salva</span><div><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn btn-pri" id="pxSalvar">Salvar</button></div></footer>
-  </form>
-</dialog>
-
 <!-- ============ REGISTRAR EXECUÇÃO ============ -->
 <dialog class="modal" id="dlgExec" aria-labelledby="eTitulo">
   <form id="frmExec" novalidate>
@@ -322,7 +306,7 @@
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 
-<script type="module" src="assets/js/app.js?v=20261221a"></script>
+<script type="module" src="assets/js/app.js?v=20261221b"></script>
 <noscript><p style="color:#fff;padding:24px">Ative o JavaScript para usar o sistema.</p></noscript>
 </body>
 </html>

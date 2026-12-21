@@ -163,18 +163,6 @@ service cloud.firestore {
         && request.resource.data.diasSemMovimento <= 60;
     }
 
-    // Faixa PRÓXIMO REPASSE (grande conta, data e valor): todos consultam; só Faturamento e Admin alteram.
-    match /retencoesConfig/proximoRepasse {
-      allow read: if retPerfil(retLeitores());
-      allow write: if retPerfil(['admin', 'faturamento'])
-        && request.resource.data.keys().hasOnly(['itens', 'alteradoPor', 'alteradoPorNome', 'alteradoEm'])
-        && request.resource.data.itens is list && request.resource.data.itens.size() <= 15
-        && request.resource.data.alteradoPor == request.auth.uid
-        && request.resource.data.alteradoPorNome == retUsuario().nome
-        && retTempoOk(request.resource.data.alteradoEm);
-      allow delete: if false;
-    }
-
     // Usuários: cada pessoa cria o próprio cadastro como "pendente" no primeiro login;
     // só um administrador libera, define o perfil ou desativa.
     match /retencoesUsuarios/{uid} {
