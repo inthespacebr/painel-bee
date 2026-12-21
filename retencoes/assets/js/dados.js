@@ -1,9 +1,9 @@
 // Camada de dados: toda leitura e gravação no Firestore passa por aqui.
 // Cada alteração de solicitação é gravada numa transação junto com o seu evento de histórico,
 // com controle de versão (campo `versao`) para não sobrescrever a edição de outra pessoa.
-import { fb } from './firebase.js?v=20261221c';
-import { COL, PADROES, AVISO_SLACK_URL } from './config.js?v=20261221c';
-import { STATUS_ABERTOS } from './regras.js?v=20261221c';
+import { fb } from './firebase.js?v=20261221d';
+import { COL, PADROES, AVISO_SLACK_URL } from './config.js?v=20261221d';
+import { STATUS_ABERTOS } from './regras.js?v=20261221d';
 
 export class ConflitoError extends Error {
   constructor(atual) { super('Esta solicitação foi alterada por outra pessoa enquanto você editava.'); this.atual = atual; this.code = 'conflito'; }

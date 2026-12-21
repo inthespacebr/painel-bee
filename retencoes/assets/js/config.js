@@ -38,4 +38,4 @@ export const AVISO_SLACK_URL = 'https://script.google.com/macros/s/AKfycbxw4zF1E
 // Vazio = linha "Próximo repasse" desligada nos cartões.
 export const REPASSES_URL = 'https://script.google.com/macros/s/AKfycbzFCxZd1csMJ9ch4OQFWpUcnzDou5k7XJwsP5LaewCV_phyq_0XMx5Ex2E9XrG1BEgp/exec';
 
-export const APP_VERSAO = '2.7.0';
+export const APP_VERSAO = '2.7.1';

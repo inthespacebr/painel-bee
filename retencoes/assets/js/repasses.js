@@ -1,8 +1,8 @@
 // Próximos repasses vindos da planilha BASE-REPASSES (Faturamento), por um script do Google.
 // Só entram repasses com vencimento de hoje em diante (os passados já foram pagos).
-import { E, mudou } from './estado.js?v=20261221c';
-import { REPASSES_URL } from './config.js?v=20261221c';
-import { fb } from './firebase.js?v=20261221c';
+import { E, mudou } from './estado.js?v=20261221d';
+import { REPASSES_URL } from './config.js?v=20261221d';
+import { fb } from './firebase.js?v=20261221d';
 
 let timer = null;
 const PALAVRAS_FRACAS = new Set(['DE', 'DA', 'DO', 'DAS', 'DOS', 'E']);

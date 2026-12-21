@@ -1,31 +1,67 @@
 // Aba "Repasses": repasses futuros da planilha BASE-REPASSES, por franqueado, cruzados com as
 // retenções abertas. Mostra antes de abrir o cartão se o saldo a reter fica coberto e em que data.
-import { E } from './estado.js?v=20261221c';
-import { STATUS_ABERTOS, saldoAReter, numeroFmt } from './regras.js?v=20261221c';
-import { $, $$, esc, brl, dataBR, icone } from './util.js?v=20261221c';
-import { repassesDe, normalizar } from './repasses.js?v=20261221c';
+import { E } from './estado.js?v=20261221d';
+import { STATUS_ABERTOS, saldoAReter, numeroFmt } from './regras.js?v=20261221d';
+import { $, $$, esc, brl, dataBR, icone } from './util.js?v=20261221d';
+import { repassesDe, normalizar } from './repasses.js?v=20261221d';
 
 let abrirDetalhe = () => {};
 const abertos = new Set();
-const F = { busca: '', soRetencao: true };
+const F = { busca: '', soRetencao: true, franqueado: '', de: '', ate: '', atalho: 'tudo' };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export function iniciarAbaRepasses(cb) {
   abrirDetalhe = cb.abrirDetalhe;
-  $('#rpBusca').addEventListener('input', e => { F.busca = e.target.value; render(); });
-  $('#rpSoRet').addEventListener('change', e => { F.soRetencao = e.target.checked; render(); });
-  $('#rpSoRet').checked = F.soRetencao;
+  // Liga só o que existir na página (evita travar se a página e o código forem publicados em momentos diferentes).
+  const on = (sel, ev, f) => { const el = $(sel); if (el) el.addEventListener(ev, f); };
+  on('#rpBusca', 'input', e => { F.busca = e.target.value; render(); });
+  on('#rpSoRet', 'change', e => { F.soRetencao = e.target.checked; render(); });
+  if ($('#rpSoRet')) $('#rpSoRet').checked = F.soRetencao;
+  on('#rpFranq', 'change', e => { F.franqueado = e.target.value; render(); });
+  on('#rpDe', 'change', e => { F.de = e.target.value; F.atalho = ''; render(); });
+  on('#rpAte', 'change', e => { F.ate = e.target.value; F.atalho = ''; render(); });
+  $$('#vRepasses [data-rp]').forEach(b => b.onclick = () => periodo(b.dataset.rp));
+  on('#rpLimpar', 'click', () => {
+    Object.assign(F, { busca: '', franqueado: '', de: '', ate: '', atalho: 'tudo', soRetencao: false });
+    ['#rpBusca', '#rpFranq', '#rpDe', '#rpAte'].forEach(k => { const el = $(k); if (el) el.value = ''; });
+    if ($('#rpSoRet')) $('#rpSoRet').checked = false;
+    render();
+  });
+}
+
+function periodo(k) {
+  const h = new Date(); h.setHours(0, 0, 0, 0);
+  const mais = n => { const d = new Date(h); d.setDate(d.getDate() + n); return iso(d); };
+  if (k === 'hoje') { F.de = iso(h); F.ate = iso(h); }
+  else if (k === '7') { F.de = iso(h); F.ate = mais(7); }
+  else if (k === '15') { F.de = iso(h); F.ate = mais(15); }
+  else if (k === 'mes') { F.de = iso(h); F.ate = iso(new Date(h.getFullYear(), h.getMonth() + 1, 0)); }
+  else { F.de = ''; F.ate = ''; }
+  F.atalho = k;
+  if ($('#rpDe')) $('#rpDe').value = F.de; if ($('#rpAte')) $('#rpAte').value = F.ate;
+  render();
+}
+
+// Lista de franqueados da planilha para o seletor (mantém a escolha atual).
+function opcoesFranqueado() {
+  const sel = $('#rpFranq'); if (!sel) return;
+  const nomes = [...new Set((E.repasses.lista || []).map(r => r.franqueado))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const atual = sel.value;
+  const html = '<option value="">Todos</option>' + nomes.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if (sel.dataset.h !== String(nomes.length) + nomes.join('|').length) { sel.innerHTML = html; sel.dataset.h = String(nomes.length) + nomes.join('|').length; sel.value = nomes.includes(atual) ? atual : ''; F.franqueado = sel.value; }
 }
 
 // Agrupa os repasses por nome da planilha e liga cada retenção aberta ao(s) grupo(s) do seu franqueado.
 function montar() {
   const grupos = new Map();
-  for (const r of E.repasses.lista || []) {
+  const noPeriodo = r => (!F.de || r.vencimento >= F.de) && (!F.ate || r.vencimento <= F.ate);
+  for (const r of (E.repasses.lista || []).filter(noPeriodo)) {
     if (!grupos.has(r.franqueado)) grupos.set(r.franqueado, { nome: r.franqueado, repasses: [], pedidos: [] });
     grupos.get(r.franqueado).repasses.push(r);
   }
   const semRepasse = [];
   for (const s of E.lista.filter(s => STATUS_ABERTOS.includes(s.status))) {
-    const nomes = [...new Set(repassesDe(s).map(r => r.franqueado))];
+    const nomes = [...new Set(repassesDe(s).filter(noPeriodo).map(r => r.franqueado))];
     if (!nomes.length) { semRepasse.push(s); continue; }
     // Franqueado com mais de um nome na planilha: o pedido fica no primeiro (mais próximo vencimento).
     grupos.get(nomes[0]).pedidos.push(s);
@@ -54,24 +90,27 @@ function cobertura(g) {
 }
 
 export function render() {
-  const el = $('#rpCorpo'); if (!el) return;
+  const el = $('#rpCorpo'); if (!el || !$('#rpResumo')) return;
   const R = E.repasses;
   if (R.estado === 'off') { el.innerHTML = '<p class="mudo">A leitura da planilha de repasses está desligada.</p>'; $('#rpResumo').innerHTML = ''; return; }
   if (R.estado === 'carregando' && !R.lista.length) { el.innerHTML = '<p class="mudo">Buscando os repasses na planilha do Faturamento…</p>'; return; }
   if (R.estado === 'erro' && !R.lista.length) { el.innerHTML = '<p class="mudo">Não foi possível ler a planilha de repasses agora. A tela tenta de novo em alguns minutos.</p>'; return; }
 
+  opcoesFranqueado();
+  $$('#vRepasses [data-rp]').forEach(b => b.classList.toggle('ativo', b.dataset.rp === F.atalho));
   const { lista, semRepasse } = montar();
-  const comRet = lista.filter(g => g.pedidos.length);
+  const base = F.franqueado ? lista.filter(g => g.nome === F.franqueado) : lista;
+  const comRet = base.filter(g => g.pedidos.length);
   const cobertos = comRet.filter(g => g.cobreEm).length;
   $('#rpResumo').innerHTML = [
-    ['Total a receber', brl(lista.reduce((a, g) => a + g.total, 0)), `${(R.lista || []).length} repasses de ${lista.length} franqueados`],
-    ['Franqueados com retenção aberta', String(comRet.length + new Set(semRepasse.map(s => normalizar(s.franqueado))).size), `${brl(comRet.reduce((a, g) => a + g.saldo, 0) + semRepasse.reduce((a, s) => a + saldoAReter(s), 0))} a reter`],
-    ['Cobertos pelos repasses', `${cobertos} de ${comRet.length + semRepasse.length}`, semRepasse.length ? `${semRepasse.length} pedido(s) sem repasse futuro` : 'todos com repasse futuro'],
+    ['Total a receber', brl(base.reduce((a, g) => a + g.total, 0)), `${base.reduce((a, g) => a + g.repasses.length, 0)} repasses de ${base.length} franqueado(s)`],
+    ['Franqueados com retenção aberta', String(comRet.length + (F.franqueado ? 0 : new Set(semRepasse.map(s => normalizar(s.franqueado))).size)), `${brl(comRet.reduce((a, g) => a + g.saldo, 0) + (F.franqueado ? 0 : semRepasse.reduce((a, s) => a + saldoAReter(s), 0)))} a reter`],
+    ['Cobertos pelos repasses', `${cobertos} de ${comRet.length + (F.franqueado ? 0 : semRepasse.length)}`, !F.franqueado && semRepasse.length ? `${semRepasse.length} pedido(s) sem repasse ${F.de || F.ate ? 'no período' : 'futuro'}` : 'todos com repasse'],
   ].map(([r, v, s]) => `<div class="kpi"><span class="kpi-rot">${r}</span><span class="kpi-val dinheiro">${esc(v)}</span><span class="kpi-sub">${esc(s)}</span></div>`).join('')
-    + `<p class="mudo rp-atual">Planilha BASE-REPASSES · vencimentos de hoje em diante${R.em ? ` · atualizado às ${new Date(R.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : ''}</p>`;
+    + `<p class="mudo rp-atual">Planilha BASE-REPASSES · ${F.de || F.ate ? `vencimentos ${F.de ? 'de ' + dataBR(F.de) : ''}${F.ate ? ' até ' + dataBR(F.ate) : ''}` : 'vencimentos de hoje em diante'}${R.em ? ` · atualizado às ${new Date(R.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : ''}</p>`;
 
   const q = normalizar(F.busca);
-  let mostrar = lista.filter(g => (!F.soRetencao || g.pedidos.length) && (!q || normalizar(g.nome).includes(q) || g.pedidos.some(s => normalizar(s.franqueado + ' ' + s.unidade).includes(q))));
+  let mostrar = lista.filter(g => (!F.franqueado || g.nome === F.franqueado) && (!F.soRetencao || g.pedidos.length) && (!q || normalizar(g.nome).includes(q) || g.pedidos.some(s => normalizar(s.franqueado + ' ' + s.unidade).includes(q))));
   mostrar.sort((a, b) => (b.pedidos.length > 0) - (a.pedidos.length > 0) || a.proxData.localeCompare(b.proxData) || b.total - a.total);
 
   const linhas = mostrar.map(g => {
@@ -94,12 +133,13 @@ export function render() {
       <td>${cobertura(g)}</td></tr>${det}`;
   }).join('');
 
-  const sem = semRepasse.length ? `<div class="painel rp-sem"><header><h2>Retenções abertas sem repasse futuro na planilha</h2><p>Nenhum repasse com vencimento de hoje em diante foi encontrado para estes franqueados (confira se o nome no pedido bate com o da planilha).</p></header>
-    <div class="rp-sem-lista">${semRepasse.map(s => `<button class="tag tag-atraso" data-abrir="${esc(s.id)}">${numeroFmt(s.numero)} · ${esc(s.franqueado)} · ${brl(saldoAReter(s))}</button>`).join(' ')}</div></div>` : '';
+  const semF = semRepasse.filter(s => !F.franqueado && (!q || normalizar(s.franqueado + ' ' + s.unidade).includes(q)));
+  const sem = semF.length ? `<div class="painel rp-sem"><header><h2>Retenções abertas sem repasse ${F.de || F.ate ? 'no período' : 'futuro na planilha'}</h2><p>Nenhum repasse ${F.de || F.ate ? 'no período escolhido' : 'com vencimento de hoje em diante'} foi encontrado para estes franqueados (confira se o nome no pedido bate com o da planilha).</p></header>
+    <div class="rp-sem-lista">${semF.map(s => `<button class="tag tag-atraso" data-abrir="${esc(s.id)}">${numeroFmt(s.numero)} · ${esc(s.franqueado)} · ${brl(saldoAReter(s))}</button>`).join(' ')}</div></div>` : '';
 
   el.innerHTML = sem + `<div class="painel"><div class="tabela-wrap"><table class="t rp-tab"><thead><tr>
       <th>Franqueado (planilha)</th><th>Próximo repasse</th><th class="dir">Total a receber</th><th>Retenções abertas</th><th class="dir">Saldo a reter</th><th>Cobertura</th></tr></thead>
-      <tbody>${linhas || `<tr><td colspan="6" class="mudo">${F.soRetencao ? 'Nenhum franqueado com retenção aberta tem repasse futuro. Desmarque "Só com retenção aberta" para ver todos.' : 'Nenhum repasse encontrado.'}</td></tr>`}</tbody></table></div></div>`;
+      <tbody>${linhas || `<tr><td colspan="6" class="mudo">${F.soRetencao ? 'Nenhum franqueado com retenção aberta tem repasse com esses filtros. Desmarque "Só com retenção aberta" para ver todos.' : 'Nenhum repasse encontrado com esses filtros.'}</td></tr>`}</tbody></table></div></div>`;
 
   $$('#rpCorpo .rp-lin').forEach(tr => {
     const alterna = () => { const k = tr.dataset.k; abertos.has(k) ? abertos.delete(k) : abertos.add(k); render(); };

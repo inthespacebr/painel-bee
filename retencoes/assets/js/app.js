@@ -1,19 +1,19 @@
 // Ponto de entrada: login, perfil, assinaturas em tempo real, cabeçalho, indicadores, abas e atalhos.
-import { iniciarFirebase } from './firebase.js?v=20261221c';
-import { APP_VERSAO } from './config.js?v=20261221c';
-import * as D from './dados.js?v=20261221c';
-import { E, aoMudar, mudou } from './estado.js?v=20261221c';
-import { indicadores, perfilNome, numeroFmt, statusInfo, pode, STATUS_ABERTOS } from './regras.js?v=20261221c';
-import { $, $$, esc, brl, inteiro, icone, iniciais, toast, mensagemErro, relativo, dataHora, confirmar } from './util.js?v=20261221c';
-import { sincronia } from './acoes.js?v=20261221c';
-import * as Q from './quadro.js?v=20261221c';
-import { iniciarFormulario, abrirFormulario, abrirExecucao } from './formulario.js?v=20261221c';
-import { iniciarDetalhe, abrirDetalhe, fecharDetalhe, atualizarDetalhe, detalheAberto } from './detalhe.js?v=20261221c';
-import * as R from './relatorios.js?v=20261221c';
-import * as U from './usuarios.js?v=20261221c';
-import { baixarPlanilha, linhasSolicitacoes } from './exportar.js?v=20261221c';
-import { iniciarRepasses, pararRepasses } from './repasses.js?v=20261221c';
-import * as RP from './repasses-aba.js?v=20261221c';
+import { iniciarFirebase } from './firebase.js?v=20261221d';
+import { APP_VERSAO } from './config.js?v=20261221d';
+import * as D from './dados.js?v=20261221d';
+import { E, aoMudar, mudou } from './estado.js?v=20261221d';
+import { indicadores, perfilNome, numeroFmt, statusInfo, pode, STATUS_ABERTOS } from './regras.js?v=20261221d';
+import { $, $$, esc, brl, inteiro, icone, iniciais, toast, mensagemErro, relativo, dataHora, confirmar } from './util.js?v=20261221d';
+import { sincronia } from './acoes.js?v=20261221d';
+import * as Q from './quadro.js?v=20261221d';
+import { iniciarFormulario, abrirFormulario, abrirExecucao } from './formulario.js?v=20261221d';
+import { iniciarDetalhe, abrirDetalhe, fecharDetalhe, atualizarDetalhe, detalheAberto } from './detalhe.js?v=20261221d';
+import * as R from './relatorios.js?v=20261221d';
+import * as U from './usuarios.js?v=20261221d';
+import { baixarPlanilha, linhasSolicitacoes } from './exportar.js?v=20261221d';
+import { iniciarRepasses, pararRepasses } from './repasses.js?v=20261221d';
+import * as RP from './repasses-aba.js?v=20261221d';
 
 const telas = ['telaCarregando', 'telaErro', 'telaLogin', 'telaPendente', 'app'];
 const mostrar = id => telas.forEach(t => { $('#' + t).hidden = t !== id; });

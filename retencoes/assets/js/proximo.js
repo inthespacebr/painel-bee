@@ -1,8 +1,8 @@
 // Faixa "PRÓXIMO REPASSE" no topo do quadro: só grande conta, data e valor.
 // Quem preenche é o Faturamento (o administrador também pode); os demais perfis só consultam.
-import { E } from './estado.js?v=20261221c';
-import * as D from './dados.js?v=20261221c';
-import { $, $$, esc, brl, dataBR, lerValor, valorParaCampo, mascaraMoeda, toast, mensagemErro, icone } from './util.js?v=20261221c';
+import { E } from './estado.js?v=20261221d';
+import * as D from './dados.js?v=20261221d';
+import { $, $$, esc, brl, dataBR, lerValor, valorParaCampo, mascaraMoeda, toast, mensagemErro, icone } from './util.js?v=20261221d';
 
 const podeEditar = () => E.eu && ['admin', 'faturamento'].includes(E.eu.perfil);
 
